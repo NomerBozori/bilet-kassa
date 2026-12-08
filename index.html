@@ -335,8 +335,10 @@
 FARRUX PAXLAVON
 03DEC C6-332 MED-TAS 17:30 - 00:10 280$ 20HK
 09.12.26 JED 11:40 TAS 19:40 HY338 Kassa 270 (12 joy)
+12.12 TAS-MED 08:20 11:45 265$ | 13.12 MED-TAS 15:00 21:30 270$
 
 Abdullokh JaloL
+12 dekabr Toshkent - Madina 08:20 11:45 HY 511 kassa 265 (12 joy)
 12.12 TAS-MED 08:20-11:45 9S-501 265$ 15HK 23kg+8kg"></textarea>
           </div>
 
@@ -374,8 +376,19 @@ Abdullokh JaloL
                 09.12.26 JED 11:40 TAS 19:40 HY338 Kassa 270
               </li>
               <li class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-[11px] text-slate-300">
-                <span class="text-emerald-400 font-bold block mb-1">3-format (Ko'p hamkorli blok):</span>
+                <span class="text-emerald-400 font-bold block mb-1">3-format (Bir qatorda bir nechta reys):</span>
+                12.12 TAS-MED 08:20 11:45 265$ | 13.12 MED-TAS 15:00 21:30 270$
+              </li>
+              <li class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-[11px] text-slate-300">
+                <span class="text-emerald-400 font-bold block mb-1">4-format (Shahar nomlari bilan):</span>
+                12 dekabr Toshkent - Madina 08:20 11:45 HY 511 kassa 265 (12 joy)
+              </li>
+              <li class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-[11px] text-slate-300">
+                <span class="text-emerald-400 font-bold block mb-1">5-format (Ko'p hamkorli blok):</span>
                 Blok tepasida hamkor ismi (masalan: <span class="text-amber-300">FARRUX PAXLAVON</span>) yozilsa, pastidagi barcha reyslar shu hamkorga biriktiriladi.
+              </li>
+              <li class="text-[11px] text-slate-400 leading-relaxed">
+                Har bir reys alohida yozuv bo'lib qo'shiladi. Narx, joylar yoki bagaj keyingi qatorga tushib qolsa ham, oldingi reysga biriktiriladi.
               </li>
             </ul>
           </div>
@@ -506,10 +519,10 @@ Abdullokh JaloL
     ];
 
     const CITY_ALIASES = {
-      TAS: ['tas', 'toshkent', 'ташкент', 'tashkent', 'toşkent'],
-      MED: ['med', 'madina', 'мадина', 'medina', 'мадина'],
-      JED: ['jed', 'jeddah', 'jidda', 'джидда', 'jiddah', 'jedda'],
-      NMA: ['nma', 'namangan', 'наманган']
+      TAS: ['tas', 'toshkent', 'ташкент', 'tashkent', 'toşkent', 'тошкент'],
+      MED: ['med', 'madina', 'мадина', 'medina', 'медина', 'мадинa'],
+      JED: ['jed', 'jeddah', 'jidda', 'джидда', 'jiddah', 'jedda', 'джидда'],
+      NMA: ['nma', 'namangan', 'наманган', 'namangon']
     };
 
     const UZ_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
@@ -563,7 +576,7 @@ Abdullokh JaloL
         warn: 'bg-amber-600/95 border-amber-400/50'
       };
       const el = document.createElement('div');
-      el.className = 'pointer-events-auto px-4 py-2.5 rounded-xl border text-sm font-semibold text-white shadow-xl backdrop-blur transition-all duration-300 opacity-0 translate-y-2 ' + (styles[type] || styles.info);
+      el.className = 'pointer-events-auto px-4 py-2.5 rounded-xl border text-sm font-semibold text-white shadow-xl backdrop-blur transition-all duration-300 opacity-0 translate-y-2 whitespace-pre-line max-w-xs sm:max-w-sm ' + (styles[type] || styles.info);
       container.appendChild(el);
       el.textContent = message;
       const raf = window.requestAnimationFrame || function (cb) { return setTimeout(cb, 16); };
@@ -725,115 +738,260 @@ Abdullokh JaloL
     }
 
     // ==================== MATN PARSERI ====================
+    // Telegramdan yopishib kelgan matnlarni ham, jadval ko'rinishidagi
+    // matnlarni ham tushunadi. Asosiy qoida: HAR BIR reys alohida yozuv
+    // bo'lib qo'shiladi — bir qatorda 2-3 reys bo'lsa ham, sana/vaqt/yo'nalish
+    // qismlari bir-biridan ajratiladi. Hech bir reys jimgina tashlab ketilmaydi.
+    const MONTH_LOOKUP = {};
+    ENG_MONTHS.forEach((m, i) => { MONTH_LOOKUP[m] = i + 1; });
+    UZ_MONTHS.forEach((m, i) => { MONTH_LOOKUP[m.slice(0, 3).toUpperCase()] = i + 1; });
+    // O'zbekcha qisqartmalar (avgust -> AVG, sentabr -> SEN)
+    [['YAN', 1], ['FEV', 2], ['AVG', 8], ['SEN', 9], ['OKT', 10], ['NOY', 11], ['DEK', 12]]
+      .forEach(pair => { MONTH_LOOKUP[pair[0]] = pair[1]; });
+    // Ruscha oy nomlari va qisqartmalari
+    [['ЯНВАР', 1], ['ФЕВРАЛ', 2], ['МАРТ', 3], ['АПРЕЛ', 4], ['МАЯ', 5], ['МАЙ', 5], ['ИЮН', 6], ['ИЮЛ', 7],
+     ['АВГУСТ', 8], ['СЕНТЯБР', 9], ['ОКТЯБР', 10], ['НОЯБР', 11], ['ДЕКАБР', 12]]
+      .forEach(pair => { MONTH_LOOKUP[pair[0]] = pair[1]; });
+
+    const LETTER_WORD = '([A-Za-zА-Яа-яЎўҒғҚқҲҳ]{3,})';
+    // Vaqt: 08:20 yoki 08.20 (08.20 nuqtali variant faqat sana bo'lib qolmagan
+    // joylarda qabul qilinadi — pastda findDates bilan tekshiriladi)
+    const COLON_TIME_RE = /\b([01]?\d|2[0-3]):([0-5]\d)\b/g;
+    const DOTTED_TIME_RE = /\b([01]?\d|2[0-3])[.]([0-5]\d)\b/g;
+    // "08.20 - 12.30" kabi nuqtali vaqt juftliklari (sana emas!)
+    const DOTTED_TIME_PAIR_RE = /\b([01]?\d|2[0-3])[.]([0-5]\d)\s*[-–—]\s*([01]?\d|2[0-3])[.]([0-5]\d)\b/g;
+
+    function lookupMonth(word) {
+      const w = String(word || '').toUpperCase().trim();
+      if (!w) return null;
+      if (MONTH_LOOKUP[w]) return MONTH_LOOKUP[w];
+      return MONTH_LOOKUP[w.slice(0, 3)] || null;
+    }
+
+    // Matndagi barcha sana bo'laklarini topadi: [{ start, end, text, iso }]
+    function findDates(text) {
+      const t = String(text || '');
+      const out = [];
+      const occupied = [];
+
+      // 1) Vaqtlarni "band" deb belgilaymiz — ular hech qachon sana bo'lib o'qilmaydi
+      let m;
+      DOTTED_TIME_PAIR_RE.lastIndex = 0;
+      while ((m = DOTTED_TIME_PAIR_RE.exec(t)) !== null) {
+        occupied.push([m.index, m.index + m[0].length]);
+      }
+      const timeMarkRe = /\b([01]?\d|2[0-3]):([0-5]\d)\b/g;
+      while ((m = timeMarkRe.exec(t)) !== null) {
+        occupied.push([m.index, m.index + m[0].length]);
+      }
+      // "0820-1145" kabi yopishgan vaqtlar
+      const compactTimeRe = /\b([01]\d|2[0-3])([0-5]\d)\s*[-–—]\s*([01]\d|2[0-3])([0-5]\d)\b/g;
+      while ((m = compactTimeRe.exec(t)) !== null) {
+        occupied.push([m.index, m.index + m[0].length]);
+      }
+
+      function overlaps(start, end) {
+        return occupied.some(o => start < o[1] && end > o[0]) || out.some(d => start < d.end && end > d.start);
+      }
+
+      function take(re, toIsoFn) {
+        re.lastIndex = 0;
+        let mm;
+        while ((mm = re.exec(t)) !== null) {
+          const start = mm.index, end = start + mm[0].length;
+          if (overlaps(start, end)) continue;
+          const iso = toIsoFn(mm);
+          if (!iso) continue;
+          out.push({ start: start, end: end, text: mm[0], iso: iso });
+        }
+      }
+
+      // 2026-12-12
+      take(/\b(\d{4})[.\/-](\d{1,2})[.\/-](\d{1,2})\b/g,
+        mm => (+mm[2] >= 1 && +mm[2] <= 12 && +mm[3] >= 1 && +mm[3] <= 31) ? toIso(+mm[1], +mm[2], +mm[3]) : null);
+      // 12.12.26
+      take(/\b(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})\b/g,
+        mm => (+mm[2] >= 1 && +mm[2] <= 12) ? isoFromParts(+mm[1], +mm[2], +mm[3]) : null);
+      // 12.12
+      take(/\b(\d{1,2})[.\/-](\d{1,2})\b/g,
+        mm => (+mm[2] >= 1 && +mm[2] <= 12 && +mm[1] >= 1 && +mm[1] <= 31) ? isoFromParts(+mm[1], +mm[2], null) : null);
+      // 12 dekabr / 12DEC / 12-dekabrya
+      take(new RegExp('\\b(\\d{1,2})\\s*-?\\s*' + LETTER_WORD, 'gi'),
+        mm => { const mon = lookupMonth(mm[2]); return mon ? isoFromParts(+mm[1], mon, null) : null; });
+      // dekabr 12 / DEC 12
+      take(new RegExp('\\b' + LETTER_WORD + '\\s*(\\d{1,2})\\b', 'gi'),
+        mm => { const mon = lookupMonth(mm[1]); return mon ? isoFromParts(+mm[2], mon, null) : null; });
+
+      return out.sort((a, b) => a.start - b.start);
+    }
+
+    function extractDate(text) {
+      const dates = findDates(text);
+      return dates.length ? dates[0].iso : null;
+    }
+
+    function stripDates(text) {
+      const t = String(text || '');
+      const dates = findDates(t).sort((a, b) => b.start - a.start);
+      let out = t;
+      dates.forEach(d => { out = out.slice(0, d.start) + ' ' + out.slice(d.end); });
+      return out;
+    }
+
+    // Vaqtlar: 08:20, 08.20, 0820-1145. Sana sifatida o'qilgan joylar hisobga olinmaydi.
+    function extractTimes(text, skipDates) {
+      let t = String(text || '');
+      if (skipDates !== false) {
+        // Sana hududlarini bo'sh joy bilan almashtiramiz ("12.12" vaqt deb o'qilmasin)
+        const dates = findDates(t).sort((a, b) => b.start - a.start);
+        dates.forEach(d => { t = t.slice(0, d.start) + ' '.repeat(d.end - d.start) + t.slice(d.end); });
+      }
+      const marks = [];
+      let m;
+      COLON_TIME_RE.lastIndex = 0;
+      while ((m = COLON_TIME_RE.exec(t)) !== null) {
+        marks.push({ at: m.index, value: String(+m[1]).padStart(2, '0') + ':' + m[2] });
+      }
+      if (marks.length < 2) {
+        // Nuqtali vaqtlar (08.20) — faqat sana bo'lib qolmaganlari qo'shiladi
+        DOTTED_TIME_RE.lastIndex = 0;
+        while ((m = DOTTED_TIME_RE.exec(t)) !== null) {
+          if (marks.some(x => x.at === m.index)) continue;
+          marks.push({ at: m.index, value: String(+m[1]).padStart(2, '0') + ':' + m[2] });
+        }
+      }
+      if (!marks.length) {
+        const compact = t.match(/\b([01]\d|2[0-3])([0-5]\d)\s*[-–—]\s*([01]\d|2[0-3])([0-5]\d)\b/);
+        if (compact) return [compact[1] + ':' + compact[2], compact[3] + ':' + compact[4]];
+      }
+      return marks.sort((a, b) => a.at - b.at).map(x => x.value);
+    }
+
+    // Shahar kodlari: TAS/MED/JED/NMA va shahar nomlari (o'zbek/rus/ingliz)
+    function extractCityCodes(text) {
+      const raw = String(text || '');
+      const found = [];
+      const consider = code => { if (code && found.indexOf(code) < 0) found.push(code); };
+
+      // Avval shahar nomlari (matn tartibida) — "Toshkent Madina"
+      raw.replace(/[.,!?;:()\-–—\/\\]/g, ' ').split(/\s+/).filter(Boolean).forEach(w => {
+        const code = normalizeCity(w);
+        if (code && /^[A-Za-zА-Яа-яЎўҒғҚқҲҳ]{3,}$/.test(w)) consider(code);
+      });
+
+      // Keyin aniq 3 harfli kodlar (TAS-MED, TAS → MED)
+      const codeRe = /\b(TAS|MED|JED|NMA|MHD|DXB|IST|SHJ|DOH)\b/g;
+      let m;
+      while ((m = codeRe.exec(raw.toUpperCase())) !== null) consider(m[1]);
+
+      return found;
+    }
+
+    // Reys raqami: HY338, C6-332, 9S 501, KC902
+    function extractCarrier(text) {
+      const t = String(text || '').replace(/\s+/g, ' ');
+      const m = t.match(/\b((?:[A-Z]{2}|[A-Z]\d|\d[A-Z])\s?-?\s?\d{2,4})\b/);
+      if (!m) return '';
+      const value = m[1].replace(/\s+/g, '');
+      if (/^\d{1,2}[.\/-]\d{1,2}$/.test(value)) return '';
+      return value;
+    }
+
+    // Narx: "Kassa 270", "265$", "$265", "265 USD", "kassa: 265$"
+    function extractPrice(text) {
+      const t = String(text || '');
+      let m = t.match(/(?:kassa|касса|narx|цена)\s*[:=]?\s*(\d{2,5})/i);
+      if (m) return +m[1];
+      m = t.match(/(\d{2,5})\s*(?:\$|usd|у\.?е\.?|доллар|долл)/i);
+      if (m) return +m[1];
+      m = t.match(/(?:\$|usd)\s*(\d{2,5})/i);
+      if (m) return +m[1];
+      // Yalang'och sonlar — vaqt, sana va reys raqamlarini chiqarib tashlaymiz
+      const cleaned = stripDates(t)
+        .replace(/\b([01]?\d|2[0-3])[:.][0-5]\d\b/g, ' ')
+        .replace(/\b(?:[A-Z]{2}|[A-Z]\d|\d[A-Z])\s?-?\s?\d{2,4}\b/gi, ' ')
+        .replace(/\b\d{1,2}\s*(?:joy|мест|seat)\b/gi, ' ');
+      const nums = (cleaned.match(/\b\d{2,5}\b/g) || []).map(Number).filter(n => n >= 50 && n <= 5000);
+      if (nums.length) return nums[nums.length - 1];
+      return 0;
+    }
+
+    // Joylar: "12 joy", "(8 joy)", "joy 12", "12 мест", "мест 10"
+    function extractSeats(text) {
+      const t = String(text || '');
+      const WORD = '(?:joy(?:lar)?|jo(?:y)?|o\'?rin|мест(?:о|a)?|mest|seat(?:s)?|сид)';
+      const valid = n => n >= 1 && n <= 200;
+      // 1) So'z oldin kelgan holat: "joy 12", "мест 10"
+      let m = t.match(new RegExp(WORD + '\\s*[:=]?\\s*(\\d{1,3})\\b', 'i'));
+      if (m && valid(+m[1])) return +m[1];
+      // 2) Son oldin kelgan holat: "12 joy", "(8 joy)"
+      m = t.match(new RegExp('(\\d{1,3})\\s*(?:ta\\s*)?' + WORD, 'i'));
+      if (m && valid(+m[1])) return +m[1];
+      return null;
+    }
+
+    // Bagaj: "23kg+8kg" > "23+8" > "20kg" > "20HK"
+    function extractBaggage(text) {
+      const t = String(text || '');
+      let m = t.match(/(\d{1,2})\s*(?:kg|кг)?\s*\+\s*(\d{1,2})\s*(?:kg|кг)\b/i);
+      if (m && +m[1] <= 40 && +m[2] <= 25) return m[1] + 'kg + ' + m[2] + 'kg';
+      m = t.match(/(\d{1,2})\s*(?:kg|кг)\b/i);
+      if (m) return +m[1] + 'kg';
+      m = t.match(/(\d{1,2})\s*(?:hk|hl|кг\s*ручн)\b/i);
+      if (m) return +m[1] + 'kg qo\'l bagaji';
+      return '';
+    }
+
     function parseFlightsText(text, fallbackPartner, defaultBaggage) {
-      const lines = String(text || '').split(/\r?\n/);
+      const rawLines = String(text || '').split(/\r?\n/);
       const result = [];
       const unknownPartners = new Set();
+      const problems = [];
       let currentPartner = fallbackPartner && fallbackPartner !== 'AUTO' ? fallbackPartner : '';
-      let skipped = 0;
 
-      const timeRe = /\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/g;
-      // HY338, C6-332, 9S-501, KC 902 kabi formatlar
-      const carrierRe = /\b((?:[A-Z]{2}|[A-Z]\d|\d[A-Z])\s?-?\s?\d{2,4})\b/;
+      const routeRe = /\b([A-Z]{3})\s*[-–>➔→]\s*([A-Z]{3})\b/;
 
-      lines.forEach(rawLine => {
-        const line = rawLine.replace(/\s+/g, ' ').trim();
-        if (!line) return;
+      // Emoji va maxsus belgilarni olib tashlaymiz ("TAS ✈️ MED" -> "TAS MED")
+      function cleanLine(str) {
+        return String(str || '')
+          .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
 
-        const hasDigit = /\d/.test(line);
-        const hasMoney = /[$€]|kassa|касса/i.test(line);
+      // Bitta reys segmentini tahlil qiladi. Sana yoki yo'nalish topilmasa null.
+      function buildFlight(segment) {
+        const seg = cleanLine(segment);
+        if (!seg) return null;
 
-        // Hamkor sarlavhasi: raqamsiz, qisqa matn
-        if (!hasDigit && !hasMoney && line.length >= 3 && line.length <= 40 && line.split(' ').length <= 4) {
-          const candidate = normalizeName(line.replace(/[:•\-–—]+$/g, ''));
-          if (candidate && !/^(JOY|JOYLAR|BAGAJ|NARX|SANA|ESLATMA)$/.test(candidate)) {
-            currentPartner = candidate;
-            if (!isVerifiedPartner(candidate)) unknownPartners.add(candidate);
-          }
-          return;
+        const dateIso = extractDate(seg);
+        if (!dateIso) return null;
+
+        const noDate = stripDates(seg).replace(/\s+/g, ' ').trim();
+
+        // Yo'nalish
+        let route = '';
+        const routeMatch = noDate.toUpperCase().match(routeRe);
+        if (routeMatch) route = routeMatch[1] + '-' + routeMatch[2];
+        if (!route) {
+          const cities = extractCityCodes(noDate.replace(routeRe, ' '));
+          if (cities.length >= 2) route = cities[0] + '-' + cities[1];
         }
+        if (!route) return null; // yo'nalish to'liq bo'lmasa reys hisoblanmaydi
 
-        if (!hasDigit) { skipped++; return; }
-
-        const tokens = line.split(' ');
-
-        // 1) Sana (topilgan token qatordan olib tashlanadi — vaqt bilan aralashmasin)
-        let dateIso = null;
-        let dateToken = null;
-        for (const tk of tokens) {
-          const d = parseDateToken(tk);
-          if (d) { dateIso = d; dateToken = tk; break; }
-        }
-        if (!dateIso) { skipped++; return; }
-
-        const lineNoDate = dateToken
-          ? line.replace(new RegExp('(^|\\s)' + dateToken.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=\\s|$)'), ' ')
-          : line;
-
-        // 2) Vaqtlar
-        const times = lineNoDate.match(timeRe) || [];
-        const isKassaLine = /kassa|касса/i.test(line);
-        if (times.length < 2 && !isKassaLine) { skipped++; return; }
+        // Vaqtlar (yo'nalish kodlarini chiqarib tashlaymiz)
+        const noRoute = noDate.replace(routeRe, ' ');
+        const times = extractTimes(noRoute);
         const dep = times[0] || '';
         const arr = times[1] || '';
 
-        // 3) Yo'nalish
-        let route = '';
-        const routeMatch = line.match(/\b([A-Z]{3})\s*[-–>➔]\s*([A-Z]{3})\b/);
-        if (routeMatch) {
-          route = routeMatch[1] + '-' + routeMatch[2];
-        } else {
-          const airports = line.match(/\b(TAS|MED|JED|NMA)\b/g);
-          if (airports && airports.length >= 2) route = airports[0] + '-' + airports[1];
-        }
-        if (!route) { skipped++; return; }
-
-        // 4) Reys raqami
-        let carrier = '';
-        const carrierMatch = line.match(carrierRe);
-        if (carrierMatch) carrier = carrierMatch[1].replace(/\s+/g, '');
-        if (!carrier) carrier = '—';
-
-        // 5) Narx
-        let price = 0;
-        const kassaMatch = line.match(/(?:kassa|касса|narx|цена)\s*[:=]?\s*(\d{2,5})/i);
-        if (kassaMatch) {
-          price = +kassaMatch[1];
-        } else {
-          const dollarMatch = line.match(/(\d{2,5})\s*[$€]|[$€]\s*(\d{2,5})/);
-          if (dollarMatch) price = +(dollarMatch[1] || dollarMatch[2]);
-        }
-        if (!price) {
-          const plain = line.match(/\b(\d{2,4})\b/g) || [];
-          const filtered = plain.map(Number).filter(n => n >= 80 && n <= 3000);
-          if (filtered.length) price = filtered[filtered.length - 1];
-        }
-        if (!price) { skipped++; return; }
-
-        // 6) Joylar
-        let seats = null;
-        const seatMatch = line.match(/(\d{1,3})\s*(?:joy|jo(y)?|o'?rin|мест|seat)/i)
-          || line.match(/\((?:[^)]*?)(\d{1,3})\s*(?:joy|мест)/i);
-        if (seatMatch) seats = +seatMatch[1];
-
-        // 7) Bagaj: "23kg+8kg" > "20kg" > "20HK" (qo'l bagaji) > standart
-        let baggage = '';
-        const fullBag = line.match(/(\d{1,2})\s*(?:kg|кг)\s*\+\s*(\d{1,2})\s*(?:kg|кг)/i);
-        if (fullBag) {
-          baggage = fullBag[1] + 'kg + ' + fullBag[2] + 'kg';
-        } else {
-          const singleBag = line.match(/(\d{1,2})\s*(?:kg|кг)\b/i);
-          if (singleBag) baggage = singleBag[1] + 'kg';
-          else {
-            const handBag = line.match(/(\d{1,2})\s*(?:hk|hl)\b/i);
-            if (handBag) baggage = handBag[1] + 'kg qo\'l bagaji';
-          }
-        }
-        if (!baggage) baggage = defaultBaggage || '20kg + 7kg';
+        const carrier = extractCarrier(noRoute) || '—';
+        const price = extractPrice(seg);
+        const seats = extractSeats(seg);
+        const baggage = extractBaggage(seg) || defaultBaggage || '20kg + 7kg';
 
         const partner = currentPartner || 'NOMA\'LUM';
-
-        result.push({
+        return {
           id: 'fl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
           date: dateIso,
           route,
@@ -846,10 +1004,160 @@ Abdullokh JaloL
           baggage,
           partner,
           verified: isVerifiedPartner(partner)
+        };
+      }
+
+      // Qatorni reys bo'laklariga ajratadi:
+      //  - "|" ";" "•" — aniq ajratgichlar
+      //  - bir qatorda bir nechta sana uchrasa, har bir sana oldidan bo'linadi
+      //    (agar oldingi bo'lakda vaqt yoki yo'nalish bo'lsa)
+      function splitIntoSegments(line) {
+        const chunks = String(line || '')
+          .split(/\s*(?:\||;|\u2022|\u00b7)\s*/)
+          .map(c => c.trim())
+          .filter(Boolean);
+        const out = [];
+        chunks.forEach(chunk => {
+          const dates = findDates(chunk);
+          if (dates.length <= 1) { out.push(chunk); return; }
+          let last = 0;
+          for (let i = 1; i < dates.length; i++) {
+            const before = chunk.slice(last, dates[i].start);
+            const hasTime = extractTimes(before).length > 0;
+            const hasRoute = routeRe.test(before.toUpperCase()) || extractCityCodes(before).length > 0;
+            if (!hasTime && !hasRoute) continue;
+            const piece = chunk.slice(last, dates[i].start).trim();
+            if (piece) out.push(piece);
+            last = dates[i].start;
+          }
+          const tail = chunk.slice(last).trim();
+          if (tail) out.push(tail);
+        });
+
+        // Bir xil sanali, lekin yo'nalish/vaqti yo'q bo'lak ("12.12 kassa 265 joy 12")
+        // oldingi reysning davomi hisoblanadi — uni alohida reys qilmaymiz.
+        const merged = [];
+        out.forEach(piece => {
+          const prev = merged[merged.length - 1];
+          const pieceDates = findDates(piece);
+          if (prev && pieceDates.length) {
+            const prevDates = findDates(prev);
+            const sameDate = prevDates.length && prevDates[0].iso === pieceDates[0].iso;
+            const hasRoute = routeRe.test(piece.toUpperCase()) || extractCityCodes(stripDates(piece)).length >= 2;
+            const hasTime = extractTimes(piece, false).length > 0;
+            if (sameDate && !hasRoute && !hasTime) {
+              merged[merged.length - 1] = prev + ' ' + piece;
+              return;
+            }
+          }
+          merged.push(piece);
+        });
+        return merged.filter(Boolean);
+      }
+
+      // Oldingi reysga tegishli "davomi" qatorlar uchun: narx/joy/bagaj to'ldirish
+      function enrichLastFlight(segment) {
+        if (!result.length) return false;
+        const last = result[result.length - 1];
+        if (extractDate(segment)) return false;
+        const seg = segment.replace(/\s+/g, ' ').trim();
+        if (!seg || seg.length > 90) return false;
+        const hasRouteLike = routeRe.test(seg.toUpperCase()) || extractCityCodes(seg).length >= 2;
+        // Yo'nalish ham, sana ham yo'q — demak bu oldingi reysning davomi
+        const hasInfo = /[\$\d]/.test(seg) && (extractPrice(seg) || extractSeats(seg) || extractBaggage(seg));
+        if (hasRouteLike || !hasInfo) return false;
+
+        let changed = false;
+        if (!last.price) {
+          const price = extractPrice(seg);
+          if (price) { last.price = price; changed = true; }
+        }
+        if (!last.seatsKnown) {
+          const seats = extractSeats(seg);
+          if (seats != null) { last.seats = seats; last.seatsKnown = true; changed = true; }
+        }
+        if (!last.dep || !last.arr) {
+          const times = extractTimes(seg);
+          if (times.length) {
+            if (!last.dep) { last.dep = times[0]; changed = true; }
+            if (!last.arr && times[1]) { last.arr = times[1]; changed = true; }
+          }
+        }
+        const bag = extractBaggage(seg);
+        if (bag && (!last.baggage || last.baggage === defaultBaggage)) { last.baggage = bag; changed = true; }
+        return changed;
+      }
+
+      rawLines.forEach(rawLine => {
+        const line = cleanLine(rawLine);
+        if (!line) return;
+
+        const hasDigit = /\d/.test(line);
+
+        // Hamkor sarlavhasi: raqamsiz, qisqa, faqat harflardan iborat qator
+        if (!hasDigit && line.length >= 3 && line.length <= 60) {
+          const cleaned = line
+            .replace(/^[^A-Za-zА-Яа-яЎўҒғҚқҲҳ]+|[^A-Za-zА-Яа-яЎўҒғҚқҲҳ]+$/g, '')
+            .replace(/[:•\-–—]+$/g, '')
+            .trim();
+          const words = cleaned.split(/\s+/).filter(Boolean);
+          const hasCityWord = words.some(w => !!normalizeCity(w));
+          const isStopWord = /^(JOY|JOYLAR|BAGAJ|NARX|SANA|ESLATMA|KASSA|REYS|FLIGHT|TEL|NARXLAR|JOYLAR)$/i.test(cleaned);
+          if (words.length >= 1 && words.length <= 3 && !hasCityWord && !isStopWord && !routeRe.test(cleaned.toUpperCase())) {
+            currentPartner = normalizeName(cleaned);
+            if (!isVerifiedPartner(currentPartner)) unknownPartners.add(currentPartner);
+            return;
+          }
+        }
+
+        // Qatorda yo'nalish ham, vaqt ham yo'q, sana esa oldingi reys sanasi bilan
+        // bir xil bo'lsa — bu oldingi reysning davomi ("12.12 kassa 265 joy 12").
+        const lineDates = findDates(line);
+        if (lineDates.length && result.length) {
+          const lastFlight = result[result.length - 1];
+          const restOfLine = cleanLine(stripDates(line));
+          const restHasRoute = routeRe.test(restOfLine.toUpperCase()) || extractCityCodes(restOfLine).length >= 2;
+          const restHasTime = extractTimes(restOfLine).length > 0;
+          const sameDate = lineDates.every(d => d.iso === lastFlight.date);
+          if (sameDate && !restHasRoute && !restHasTime && restOfLine) {
+            enrichLastFlight(restOfLine); // narx/joy/bagaj bo'lsa to'ldiradi
+            return; // baribir bu qator oldingi reysning davomi
+          }
+        }
+
+        splitIntoSegments(line).forEach(rawSegment => {
+          const segment = cleanLine(rawSegment);
+          if (!segment) return;
+          const flight = buildFlight(segment);
+          if (flight) { result.push(flight); return; }
+          if (enrichLastFlight(segment)) return;
+          const lettersOnly = stripDates(segment).replace(/[^A-Za-zА-Яа-яЎўҒғҚқҲҳ]/g, '');
+          if (/\d/.test(segment) && lettersOnly.length >= 3) {
+            let reason = 'format tanilmadi';
+            if (!extractDate(segment)) reason = 'sana topilmadi';
+            else if (!extractCityCodes(stripDates(segment)).length && !routeRe.test(stripDates(segment).toUpperCase())) {
+              reason = 'yo\'nalish (TAS/MED/JED yoki shahar nomi) topilmadi';
+            }
+            problems.push({ line: segment, reason: reason });
+          }
         });
       });
 
-      return { flights: result, skipped, unknownPartners: Array.from(unknownPartners) };
+      return {
+        flights: result,
+        skipped: problems.length,
+        problems: problems,
+        unknownPartners: Array.from(unknownPartners)
+      };
+    }
+
+    // Foydalanuvchiga tushunilmagan qatorlar haqida tushunarli xabar
+    function reportParseProblems(problems) {
+      if (!problems || !problems.length) return;
+      const preview = problems.slice(0, 3).map(p => '• "' + p.line.slice(0, 60) + '" — ' + p.reason).join('\n');
+      const more = problems.length > 3 ? '\n... yana ' + (problems.length - 3) + ' qator' : '';
+      console.warn('Tushunilmagan qatorlar:', problems);
+      toast('Ba\'zi qatorlar tushunilmadi:\n' + preview + more, 'warn');
     }
 
     // ==================== RENDER ====================
@@ -1164,16 +1472,17 @@ Abdullokh JaloL
     // ==================== SO'ROVNI TAHLIL QILISH ====================
     function normalizeCity(word) {
       const w = String(word || '').toLowerCase().trim();
+      if (!w) return null;
       for (const code in CITY_ALIASES) {
         if (CITY_ALIASES[code].some(a => a === w || w.indexOf(a) === 0)) return code;
       }
-      if (/^[A-Z]{3}$/.test(String(word || '').toUpperCase())) return String(word).toUpperCase();
+      const up = String(word || '').toUpperCase();
+      if (/^[A-Z]{3}$/.test(up)) return up;
       return null;
     }
 
     function analyzeClientText(value) {
       const text = String(value || '');
-      state.query = text.trim();
 
       const found = { route: null, date: null, pax: null };
 
@@ -1209,8 +1518,18 @@ Abdullokh JaloL
         if (knownRoutes.indexOf(found.route) >= 0) setRouteFilter(found.route);
         else { state.route = 'ALL'; document.querySelectorAll('.route-pill').forEach(b => { b.className = 'route-pill px-3 py-1.5 rounded-xl text-xs font-bold transition-all ' + (b.getAttribute('data-route') === 'ALL' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'); }); }
       }
-      if (found.date) { state.dateFilter = found.date; $('filter-date').value = found.date; }
-      if (found.pax) { state.passengers = found.pax; $('passenger-count').value = found.pax; }
+      if (found.date) {
+        state.dateFilter = found.date;
+        if ($('filter-date')) $('filter-date').value = found.date;
+      }
+      if (found.pax) {
+        state.passengers = found.pax;
+        if ($('passenger-count')) $('passenger-count').value = found.pax;
+      }
+      // Matnli qidiruvni ham tozalaymiz — aks holda "Assalomu alaykum..." butun
+      // jumla bo'yicha qidirilib, hech qanday reys topilmay qoladi.
+      state.query = '';
+      if ($('filter-search')) $('filter-search').value = '';
 
       renderFlights();
 
@@ -1473,9 +1792,11 @@ Abdullokh JaloL
         'ABDULLOKH JALOL',
         '12.12 TAS-MED 08:20-11:45 9S-501 265$ 15HK 23kg+8kg',
         '14.12 TAS-JED 11:40-19:40 HY338 Kassa 275 (8 joy)',
+        '12.12 TAS-MED 08:20 11:45 265$ | 13.12 MED-TAS 15:00 21:30 270$',
         '',
         'SAID TRAVEL',
-        '15.12 MED-NMA 14:15-22:35 C6-712 290$ 20kg+7kg (5 joy)'
+        '15.12 MED-NMA 14:15-22:35 C6-712 290$ 20kg+7kg (5 joy)',
+        '16 dekabr Toshkent - Madina 09:00 12:30 HY 511 kassa 268 (10 joy)'
       ].join('\n');
       toast('Namuna matn yuklandi — endi "Qo\'shish" yoki "Yangi baza" tugmasini bosing', 'info');
     }
@@ -1504,10 +1825,30 @@ Abdullokh JaloL
       });
       parsed.flights.forEach(f => { f.verified = isVerifiedPartner(f.partner); });
 
+      // Takroriy (bir xil sana + yo'nalish + reys + vaqt) yozuvlarni ikki marta qo'shmaymiz
+      const keyOf = f => [f.date, f.route, f.carrier, f.dep, f.arr, f.price].join('|');
+      let added = parsed.flights;
+      let duplicates = 0;
       if (mode === 'replace') {
-        state.flights = parsed.flights;
+        const uniq = [];
+        const seen = new Set();
+        parsed.flights.forEach(f => {
+          const k = keyOf(f);
+          if (seen.has(k)) { duplicates++; return; }
+          seen.add(k);
+          uniq.push(f);
+        });
+        state.flights = uniq;
       } else {
-        state.flights = state.flights.concat(parsed.flights);
+        const existing = new Set(state.flights.map(keyOf));
+        added = parsed.flights.filter(f => {
+          const k = keyOf(f);
+          if (existing.has(k)) return false;
+          existing.add(k);
+          return true;
+        });
+        duplicates = parsed.flights.length - added.length;
+        state.flights = state.flights.concat(added);
       }
 
       state.selectedFlightId = null;
@@ -1517,10 +1858,10 @@ Abdullokh JaloL
       renderFlights();
       generateChannelPost();
 
-      let message = (mode === 'replace' ? 'Yangi baza: ' : 'Qo\'shildi: ') + parsed.flights.length + ' reys';
-      if (parsed.skipped) message += ' • ' + parsed.skipped + ' qator tushunilmadi';
+      let message = (mode === 'replace' ? 'Yangi baza: ' : 'Qo\'shildi: ') + (mode === 'replace' ? parsed.flights.length : added.length) + ' reys';
+      if (duplicates) message += ' • ' + duplicates + ' takroriy o\'tkazib yuborildi';
       toast(message, 'success');
-      if (parsed.skipped) toast(parsed.skipped + ' qator formati tanilmadi va o\'tkazib yuborildi', 'warn');
+      if (parsed.skipped) reportParseProblems(parsed.problems);
 
       textarea.value = '';
       switchTab('search');
