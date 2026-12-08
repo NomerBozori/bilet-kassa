@@ -182,9 +182,9 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-2 border-t border-slate-800/80">
           <!-- Free Text Search -->
           <div class="lg:col-span-4">
-            <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Qidiruv (Reys, Hamkor, Shahar)</label>
+            <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Qidiruv (Reys, Egasi, Shahar, Narx, Joy)</label>
             <div class="relative">
-              <input type="text" id="filter-search" oninput="renderFlights()" placeholder="Masalan: C6-332, FARRUX, HY338..." class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl pl-9 pr-3 py-2 text-sm text-white placeholder-slate-500 outline-none" />
+              <input type="text" id="filter-search" oninput="renderFlights()" placeholder="Masalan: HY338, Abdulloh, Buxoro, 265, 12.12" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl pl-9 pr-3 py-2 text-sm text-white placeholder-slate-500 outline-none" />
               <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
             </div>
           </div>
@@ -392,7 +392,7 @@ Abdullokh JaloL
                 TOSHKENT — MADINA (OW)<br />• 09.12 | 16:00 – 20:30 | 7Q125 — 405$
               </li>
               <li class="text-[11px] text-slate-400 leading-relaxed">
-                OW e'lonlarda yo'nalish sarlavhadan olinadi; shahar nomlari (Farg'ona, Namangan, Termiz) ham taniladi. Ustunlarni ajratuvchi "|" belgisi saqlanadi, bagaj ko'rsatilmaganida standart bagaj maydonidagi qiymat qo'llanadi. Yilsiz sana yil almashganida kelayotgan yanvar deb aniqlanadi. Borish-kelish (RT) yozuvlari hozircha bu bir tomonlama bazaga kiritilmaydi.
+                OW e'lonlarda yo'nalish sarlavhadan olinadi; Toshkent, Madina, Jidda, Samarqand, Buxoro, Urganch, Andijon, Qarshi, Navoiy, Farg'ona, Namangan, Termiz va bir nechta xalqaro shahar nomlari taniladi. Hamkor/egasi alohida "Hamkor:" yoki "Reys egasi:" bilan, telefon raqami bilan birga ham yozilishi mumkin. Ustunlarni ajratuvchi "|" belgisi saqlanadi, bagaj ko'rsatilmaganida standart bagaj qo'llanadi. Borish-kelish (RT) yozuvlari hozircha bir tomonlama bazaga kiritilmaydi.
               </li>
               <li class="text-[11px] text-slate-400 leading-relaxed">
                 Har bir reys alohida yozuv bo'lib qo'shiladi. Narx, joylar yoki bagaj keyingi qatorga tushib qolsa ham, oldingi reysga biriktiriladi.
@@ -531,7 +531,23 @@ Abdullokh JaloL
       JED: ['jed', 'jeddah', 'jidda', 'джидда', 'jiddah', 'jedda', 'джидда'],
       NMA: ['nma', 'namangan', 'наманган', 'namangon'],
       FGA: ['fga', 'fargona', 'farg‘ona', 'fargʻona', 'fergana', 'фергана'],
-      TER: ['ter', 'termiz', 'termez', 'термез']
+      TER: ['ter', 'termiz', 'termez', 'термез'],
+      BHK: ['bhk', 'bukhara', 'buxoro', 'buhara', 'бухара'],
+      SKD: ['skd', 'samarkand', 'samarqand', 'самарканд'],
+      UGC: ['ugc', 'urgench', 'urganch', 'ургенч'],
+      AZN: ['azn', 'andijan', 'andijon', 'андижан'],
+      KSQ: ['ksq', 'qarshi', 'karshi', 'карши'],
+      NVI: ['nvi', 'navoi', 'navoiy', 'навоий'],
+      RUH: ['ruh', 'riyadh', 'riadh', 'рияд'],
+      DMM: ['dmm', 'dammam', 'даммам'],
+      DXB: ['dxb', 'dubai', 'дубай'],
+      AUH: ['auh', 'abu dhabi', 'абу даби'],
+      IST: ['ist', 'istanbul', 'истанбул'],
+      SAW: ['saw', 'sabiha', 'сабиха'],
+      SHJ: ['shj', 'sharjah', 'шарджа'],
+      DOH: ['doh', 'doha', 'доха'],
+      FRU: ['fru', 'bishkek', 'бишкек'],
+      OSS: ['oss', 'osh', 'ош']
     };
 
     const UZ_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
@@ -568,6 +584,47 @@ Abdullokh JaloL
 
     function normalizeName(name) {
       return String(name || '').toUpperCase().replace(/\s+/g, ' ').trim();
+    }
+
+    // Qidiruv uchun tinish belgilari va lotin/kirill apostroflarini bir xil ko'rinishga keltiramiz.
+    function normalizeSearchText(value) {
+      const cyrillicToLatin = { а: 'a', б: 'b', в: 'v', г: 'g', ғ: 'g', д: 'd', е: 'e', ё: 'yo', ж: 'j', з: 'z', и: 'i', й: 'y', к: 'k', қ: 'q', л: 'l', м: 'm', н: 'n', о: 'o', ў: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'x', ҳ: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'shch', э: 'e', ю: 'yu', я: 'ya' };
+      return String(value == null ? '' : value)
+        .toLocaleLowerCase('uz-UZ')
+        .replace(/[а-яёўғқҳ]/g, letter => cyrillicToLatin[letter] || letter)
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[‘’ʻʼ`´]/g, "'")
+        .replace(/[^a-z0-9а-яёўғқҳ]+/gi, ' ')
+        .replace(/\s+/g, ' ').trim();
+    }
+
+    function searchDistance(a, b) {
+      if (Math.abs(a.length - b.length) > 2) return 99;
+      let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+      for (let i = 1; i <= a.length; i++) {
+        const row = [i];
+        for (let j = 1; j <= b.length; j++) {
+          row[j] = Math.min(row[j - 1] + 1, prev[j] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        }
+        prev = row;
+      }
+      return prev[b.length];
+    }
+
+    function resolvePartnerName(name) {
+      const normalized = normalizeName(name);
+      const exact = state.partners.find(partner => normalizeName(partner) === normalized);
+      if (exact) return exact;
+      const words = normalized.split(/\s+/);
+      if (words.length < 1 || words.length > 5) return normalized;
+      const closeMatches = state.partners.filter(partner => {
+        const candidate = normalizeName(partner).split(/\s+/);
+        return candidate.length === words.length && words.every((word, index) => {
+          const other = candidate[index];
+          return word === other || (word.length >= 5 && other.length >= 5 && searchDistance(word, other) <= 1);
+        });
+      });
+      return closeMatches.length === 1 ? closeMatches[0] : normalized;
     }
 
     function isVerifiedPartner(name) {
@@ -777,7 +834,12 @@ Abdullokh JaloL
       const w = String(word || '').toUpperCase().trim();
       if (!w) return null;
       if (MONTH_LOOKUP[w]) return MONTH_LOOKUP[w];
-      return MONTH_LOOKUP[w.slice(0, 3)] || null;
+      if (MONTH_LOOKUP[w.slice(0, 3)]) return MONTH_LOOKUP[w.slice(0, 3)];
+      // Oy nomlarining kelishik shakllari (masalan: декабря, октябрь, марта).
+      const matchingKey = Object.keys(MONTH_LOOKUP)
+        .filter(key => key.length >= 3 && (w.startsWith(key) || key.startsWith(w)))
+        .sort((a, b) => b.length - a.length)[0];
+      return matchingKey ? MONTH_LOOKUP[matchingKey] : null;
     }
 
     // Matndagi barcha sana bo'laklarini topadi: [{ start, end, text, iso }]
@@ -882,22 +944,44 @@ Abdullokh JaloL
     // Shahar kodlari: TAS/MED/JED/NMA va shahar nomlari (o'zbek/rus/ingliz)
     function extractCityCodes(text) {
       const raw = String(text || '');
-      const found = [];
-      const consider = code => { if (code && found.indexOf(code) < 0) found.push(code); };
+      const matches = [];
+      const add = (code, at) => {
+        if (code) matches.push({ code, at });
+      };
 
-      // Avval shahar nomlari (matn tartibida) — "Toshkent Madina"
-      raw.replace(/[.,!?;:()\-–—\/\\]/g, ' ').split(/\s+/).filter(Boolean).forEach(w => {
-        const word = w.replace(/[‘’ʻʼ']/g, '');
-        const code = normalizeCity(word);
-        if (code && /^[A-Za-zА-Яа-яЎўҒғҚқҲҳ]{3,}$/.test(word)) consider(code);
+      // Shahar nomlari, jumladan ko'p so'zli nomlar: Toshkent, Abu Dhabi, Riyadh.
+      raw.replace(/[.,!?;:()\-–—\/\\]/g, ' ').split(/\s+/).filter(Boolean).forEach((word, index) => {
+        const cleaned = word.replace(/[‘’ʻʼ']/g, '');
+        const lowerWord = cleaned.toLowerCase();
+        const multiWordPrefix = Object.values(CITY_ALIASES).some(aliases => aliases.some(alias => alias.toLowerCase().split(/\s+/)[0] === lowerWord && alias.includes(' ')));
+        const code = multiWordPrefix ? null : normalizeCity(cleaned);
+        if (code && /^[A-Za-zА-Яа-яЎўҒғҚқҲҳ]{3,}$/.test(cleaned)) {
+          const at = raw.toLowerCase().indexOf(word.toLowerCase());
+          add(code, at < 0 ? index : at);
+        }
       });
+      Object.keys(CITY_ALIASES).forEach(code => CITY_ALIASES[code].filter(alias => alias.includes(' ')).forEach(alias => {
+        const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp('(^|[^A-Za-zА-Яа-яЎўҒғҚқҲҳ])' + escaped + '(?=$|[^A-Za-zА-Яа-яЎўҒғҚқҲҳ])', 'ig');
+        let match;
+        while ((match = re.exec(raw)) !== null) add(code, match.index + match[1].length);
+      }));
 
-      // Keyin aniq 3 harfli kodlar (TAS-MED, TAS → MED)
-      const codeRe = /\b(TAS|MED|JED|NMA|MHD|DXB|IST|SHJ|DOH)\b/g;
+      // 3 harfli IATA kodlari (boshqa airport kodlari ham avtomatik taniladi).
       let m;
-      while ((m = codeRe.exec(raw.toUpperCase())) !== null) consider(m[1]);
-
-      return found;
+      const codeRe = /\b([A-Z]{3})\b/g;
+      const rawLower = raw.toLowerCase();
+      while ((m = codeRe.exec(raw.toUpperCase())) !== null) {
+        const beginsMultiwordCity = Object.values(CITY_ALIASES).some(aliases => aliases.some(alias =>
+          alias.includes(' ') && rawLower.slice(m.index).startsWith(alias.toLowerCase())
+        ));
+        if (!beginsMultiwordCity) add(m[1], m.index);
+      }
+      matches.sort((a, b) => a.at - b.at);
+      return matches.reduce((codes, item) => {
+        if (!codes.includes(item.code)) codes.push(item.code);
+        return codes;
+      }, []);
     }
 
     // Reys raqami: HY338, C6-332, 9S 501, KC902
@@ -1145,20 +1229,44 @@ Abdullokh JaloL
           return;
         }
 
-        // Hamkor sarlavhasi: raqamsiz, qisqa, faqat harflardan iborat qator
-        if (!hasDigit && line.length >= 3 && line.length <= 60) {
-          const cleaned = line
-            .replace(/^[^A-Za-zА-Яа-яЎўҒғҚқҲҳ]+|[^A-Za-zА-Яа-яЎўҒғҚқҲҳ]+$/g, '')
-            .replace(/[:•\-–—]+$/g, '')
-            .trim();
-          const words = cleaned.split(/\s+/).filter(Boolean);
-          const hasCityWord = words.some(w => !!normalizeCity(w));
-          const isStopWord = /^(JOY|JOYLAR|BAGAJ|NARX|SANA|ESLATMA|KASSA|REYS|FLIGHT|TEL|NARXLAR|JOYLAR)$/i.test(cleaned);
-          if (words.length >= 1 && words.length <= 3 && !hasCityWord && !isStopWord && !routeRe.test(cleaned.toUpperCase())) {
-            currentPartner = normalizeName(cleaned);
-            if (!isVerifiedPartner(currentPartner)) unknownPartners.add(currentPartner);
+        // Ba'zi postlarda yo'nalish sarlavhasi (Toshkent — Madina) OW belgisisiz yoziladi.
+        if (!hasDigit) {
+          const titleRoute = line.toUpperCase().match(routeRe);
+          const titleCities = extractCityCodes(line);
+          const knownCityCodes = Object.keys(CITY_ALIASES).filter(code => {
+            const aliases = CITY_ALIASES[code];
+            return aliases.some(alias => {
+              const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+              return new RegExp('(^|[^A-Za-zА-Яа-яЎўҒғҚқҲҳ])' + escaped + '(?=$|[^A-Za-zА-Яа-яЎўҒғҚқҲҳ])', 'i').test(line);
+            });
+          });
+          const hasRouteConnector = /[-–—→>/]|\b(?:to|dan|ga|from)\b/i.test(line);
+          if (titleRoute || (titleCities.length >= 2 && (hasRouteConnector || knownCityCodes.length >= 2))) {
+            currentRoute = titleRoute ? titleRoute[1] + '-' + titleRoute[2] : titleCities[0] + '-' + titleCities[1];
+            currentTripType = 'OW';
             return;
           }
+        }
+
+        // Egani aniq belgilaydigan satrlar (raqamli telefon/Telegram bo'lsa ham).
+        const ownerLabel = line.match(/^(?:hamkor|reys\s+egasi|egasi|партн[её]р|владелец|рейс\s+эгаси|ҳамкор|эгаси|partner|owner|agent|sotuvchi)\s*[:：-]\s*(.+)$/i);
+        const ownerText = ownerLabel ? ownerLabel[1] : line;
+        const cleanOwner = ownerText
+          .replace(/(?:\+?\d[\d ()-]{6,}\d)/g, ' ')
+          .replace(/@[\w.]+/g, ' ')
+          .replace(/\b(?:tel|telefon|phone|telegram|tg)\s*[:：]?/gi, ' ')
+          .replace(/[|•,;]+/g, ' ')
+          .replace(/\s+/g, ' ').trim();
+        const ownerWords = cleanOwner.split(/\s+/).filter(Boolean);
+        const hasCityWord = ownerWords.some(w => Object.keys(CITY_ALIASES).some(code => CITY_ALIASES[code].some(alias => alias === w.toLowerCase())));
+        const ownerStopWords = /\b(?:JOY|JOYLAR|BAGAJ|NARX|SANA|ESLATMA|KASSA|REYS|FLIGHT|NARXLAR|AKTUAL|BILET|CHIPTA|TOSHKENT|MADINA|MEDINA)\b/i;
+        const looksLikeFlight = findDates(line).length > 0 || extractTimes(line).length > 0 || routeRe.test(line.toUpperCase());
+        const validOwner = ownerWords.length >= 1 && ownerWords.length <= 5 && cleanOwner.length >= 2 && cleanOwner.length <= 70 &&
+          !hasCityWord && !ownerStopWords.test(cleanOwner) && !looksLikeFlight && !/\d/.test(cleanOwner);
+        if ((ownerLabel && validOwner) || (line.length >= 3 && line.length <= 100 && validOwner && !/^(?:JOY|JOYLAR|BAGAJ|NARX|SANA|ESLATMA|KASSA|REYS|FLIGHT|TEL|NARXLAR)$/i.test(cleanOwner))) {
+          currentPartner = resolvePartnerName(cleanOwner.replace(/[:•\-–—]+$/g, ''));
+          if (!isVerifiedPartner(currentPartner)) unknownPartners.add(currentPartner);
+          return;
         }
 
         // Qatorda yo'nalish ham, vaqt ham yo'q, sana esa oldingi reys sanasi bilan
@@ -1216,6 +1324,42 @@ Abdullokh JaloL
       return Math.round(flight.price + Number(state.markup || 0));
     }
 
+    function flightSearchText(flight) {
+      const dateParts = String(flight.date || '').split('-');
+      const monthIndex = Number(dateParts[1]) - 1;
+      const day = Number(dateParts[2]);
+      const routeCodes = String(flight.route || '').split('-');
+      const routeWords = routeCodes.flatMap(code => {
+        const aliases = CITY_ALIASES[code] || [];
+        return [code].concat(aliases);
+      });
+      const dateWords = [flight.date, formatDate(flight.date), day + '.' + dateParts[1], day + ' ' + (UZ_MONTHS[monthIndex] || ''), ENG_MONTHS[monthIndex] || ''];
+      const carrierCompact = String(flight.carrier || '').replace(/[^a-z0-9]/gi, '');
+      return normalizeSearchText([
+        flight.route, routeLabel(flight.route), routeWords.join(' '), flight.carrier, carrierCompact, flight.partner,
+        flight.dep, flight.arr, flight.baggage, flight.price, getSellingPrice(flight), flight.seats,
+        flight.seatsKnown ? 'seat seats joy joylar' : '', dateWords.join(' ')
+      ].join(' '));
+    }
+
+    function matchesFlightSearch(flight, query) {
+      const normalizedQuery = normalizeSearchText(query);
+      if (!normalizedQuery) return true;
+      const seatQuery = normalizedQuery.match(/(?:seat|seats|joy|joylar)\s+(\d+)|(\d+)\s+(?:seat|seats|joy|joylar)\b/);
+      if (seatQuery) {
+        const requestedSeats = Number(seatQuery[1] || seatQuery[2]);
+        if (!flight.seatsKnown || Number(flight.seats) !== requestedSeats) return false;
+        const remaining = normalizedQuery.replace(seatQuery[0], '').trim();
+        return remaining ? matchesFlightSearch(flight, remaining) : true;
+      }
+      const haystack = flightSearchText(flight);
+      if (haystack.includes(normalizedQuery)) return true;
+      const hayTokens = haystack.split(' ').filter(Boolean);
+      return normalizedQuery.split(' ').filter(Boolean).every(term => hayTokens.some(token =>
+        token.startsWith(term) || (term.length >= 5 && searchDistance(term, token) <= (term.length >= 8 ? 2 : 1))
+      ));
+    }
+
     function filteredFlights() {
       let list = state.flights.slice();
 
@@ -1227,13 +1371,8 @@ Abdullokh JaloL
         list = list.filter(f => normalizeName(f.partner) === normalizeName(state.partnerFilter));
       }
 
-      const q = String(state.query || '').toLowerCase().trim();
-      if (q) {
-        list = list.filter(f => {
-          const haystack = [f.route, f.carrier, f.partner, formatDate(f.date), f.dep, f.arr, f.baggage].join(' ').toLowerCase();
-          return haystack.indexOf(q) >= 0;
-        });
-      }
+      const q = String(state.query || '').trim();
+      if (q) list = list.filter(f => matchesFlightSearch(f, q));
 
       const df = String(state.dateFilter || '').trim();
       if (df) {
