@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Umra Avia B2B — Operator Terminali</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b',
+              950: '#022c22',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar and tabular numeric precision */
+    body {
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.5);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation & Status Bar -->
+  <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 shadow-lg">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-md shadow-emerald-950/50 border border-emerald-400/30 shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">UMRA AVIA <span class="text-emerald-400">B2B</span></h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              OPERATOR TERMINAL
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 flex items-center gap-2">
+            <span>Aktual baza: <strong id="header-flight-count" class="text-slate-200 tabular-nums">0</strong> reys</span>
+            <span>•</span>
+            <span id="header-last-updated" class="text-slate-400">Yuklanmagan</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 overflow-x-auto max-w-full">
+        <button onclick="switchTab('search')" id="tab-btn-search" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap bg-emerald-600 text-white shadow">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+          <span>Qidiruv & Sotuv</span>
+        </button>
+        <button onclick="switchTab('upload')" id="tab-btn-upload" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+          <span>Aktual Baza Yuklash</span>
+        </button>
+        <button onclick="switchTab('channel')" id="tab-btn-channel" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/></svg>
+          <span>Kanalga Post</span>
+        </button>
+        <button onclick="switchTab('settings')" id="tab-btn-settings" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>Hamkorlar & Sozlamalar</span>
+        </button>
+      </nav>
+
+      <!-- Strict Whitelist Lock Toggle & Audit Button -->
+      <div class="flex items-center gap-2">
+        <button onclick="toggleStrictWhitelist()" id="strict-lock-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-emerald-950/80 border-emerald-500/50 text-emerald-300 hover:bg-emerald-900/80" title="Faqat tasdiqlangan hamkorlarni ko'rsatish">
+          <svg id="strict-lock-icon" class="w-3.5 h-3.5 text-emerald-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd"/></svg>
+      <!-- Strict Whitelist Lock Toggle -->
+      <div class="flex items-center gap-2">
+        <button onclick="toggleStrictWhitelist()" id="strict-lock-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-emerald-950/80 border-emerald-500/50 text-emerald-300 hover:bg-emerald-900/80" title="Faqat tasdiqlangan hamkorlarni ko'rsatish">
+          <svg id="strict-lock-icon" class="w-3.5 h-3.5 text-emerald-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd"/></svg>
+          <span id="strict-lock-label">6 Hamkor: QULFLANGAN</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-5">
+
+    <!-- ==================== TAB 1: SEARCH & SALES (QIDIRUV VA SOTUV) ==================== -->
+    <section id="view-search" class="space-y-4">
+      
+      <!-- Client Request Quick Analyzer (Text or Screenshot Paste) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow-sm">
+        <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-400 shrink-0">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Mijoz so'rovini tahlil qilish:</span>
+          </div>
+          <div class="flex-1 flex flex-col sm:flex-row gap-2">
+            <input 
+              type="text" 
+              id="client-request-input" 
+              oninput="analyzeClientText(this.value)"
+              placeholder="Mijoz yozgan matnni tashlang (masalan: 'Assalomu alaykum 12 dekabr Toshkent Madina 3 kishiga bilet bormi?') yoki skrinshotni Ctrl+V qiling..."
+              class="flex-1 bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 outline-none transition-all"
+            />
+            <div class="flex items-center gap-2 shrink-0">
+              <label class="cursor-pointer px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition-all" title="Mijoz skrinshotini yuklash (Gemini Vision yoki OCR)">
+                <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
+                <span>Skrinshot yuklash</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleScreenshotUpload(event)" />
+              </label>
+              <button onclick="clearFilters()" class="px-3 py-2 rounded-xl bg-slate-800/70 hover:bg-slate-800 border border-slate-700/70 text-xs font-semibold text-slate-400 hover:text-white transition-all">
+                Tozalash
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="ai-parse-status" class="hidden mt-2 text-xs text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 rounded-lg px-3 py-1.5 flex items-center justify-between">
+          <span id="ai-parse-status-text"></span>
+          <button onclick="document.getElementById('ai-parse-status').classList.add('hidden')" class="text-emerald-400 hover:text-white ml-2">✕</button>
+        </div>
+      </div>
+
+      <!-- Filter & Pricing Controls Bar -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <!-- Route Quick Pills -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-semibold text-slate-400 mr-1">Yo'nalish:</span>
+            <button onclick="setRouteFilter('ALL')" data-route="ALL" class="route-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition-all">Barchasi</button>
+            <button onclick="setRouteFilter('TAS-MED')" data-route="TAS-MED" class="route-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all">TAS ➔ MED</button>
+            <button onclick="setRouteFilter('TAS-JED')" data-route="TAS-JED" class="route-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all">TAS ➔ JED</button>
+            <button onclick="setRouteFilter('MED-TAS')" data-route="MED-TAS" class="route-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all">MED ➔ TAS</button>
+            <button onclick="setRouteFilter('JED-TAS')" data-route="JED-TAS" class="route-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all">JED ➔ TAS</button>
+            <button onclick="setRouteFilter('MED-NMA')" data-route="MED-NMA" class="route-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all">MED ➔ NMA</button>
+            <button onclick="setRouteFilter('NMA-MED')" data-route="NMA-MED" class="route-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all">NMA ➔ MED</button>
+          </div>
+
+          <!-- Unverified Counter Badge if any exist -->
+          <div id="unverified-warning-pill" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-950/70 border border-rose-500/40 text-xs text-rose-300">
+            <span>🚫 <strong id="unverified-count">0</strong> ta tasdiqlanmagan reys yashirildi</span>
+            <button onclick="toggleStrictWhitelist()" class="underline font-bold hover:text-white">Ko'rsatish</button>
+          </div>
+        </div>
+
+        <!-- Secondary Search Inputs: Keyword, Date, Passengers, Markup -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-2 border-t border-slate-800/80">
+          <!-- Free Text Search -->
+          <div class="lg:col-span-4">
+            <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Qidiruv (Reys, Hamkor, Shahar)</label>
+            <div class="relative">
+              <input type="text" id="filter-search" oninput="renderFlights()" placeholder="Masalan: C6-332, FARRUX, HY338..." class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl pl-9 pr-3 py-2 text-sm text-white placeholder-slate-500 outline-none" />
+              <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+            </div>
+          </div>
+
+          <!-- Date Filter -->
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Sana (DD.MM)</label>
+            <input type="text" id="filter-date" oninput="renderFlights()" placeholder="Masalan: 12.12" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-sm font-mono text-white placeholder-slate-500 outline-none" />
+          </div>
+
+          <!-- Partner Filter Dropdown -->
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Hamkor (Reys egasi)</label>
+            <select id="filter-partner" onchange="renderFlights()" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
+              <option value="ALL">Barcha hamkorlar</option>
+            </select>
+          </div>
+
+          <!-- Passenger Count Stepper -->
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Yo'lovchilar soni</label>
+            <div class="flex items-center bg-slate-950 border border-slate-800 rounded-xl overflow-hidden">
+              <button onclick="changePassengers(-1)" class="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 font-bold transition-colors">−</button>
+              <input type="number" id="passenger-count" value="1" min="1" max="50" onchange="renderFlights()" class="w-full bg-transparent text-center text-sm font-bold text-emerald-400 tabular-nums outline-none" />
+              <button onclick="changePassengers(1)" class="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 font-bold transition-colors">+</button>
+            </div>
+          </div>
+
+          <!-- Markup Quick Selector ($15 / $20 / Custom) -->
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Ustama (Foyda / kishi)</label>
+            <div class="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-xl p-1">
+              <button onclick="setMarkup(15)" id="markup-btn-15" class="flex-1 py-1 rounded-lg text-xs font-bold transition-all bg-emerald-600 text-white">+$15</button>
+              <button onclick="setMarkup(20)" id="markup-btn-20" class="flex-1 py-1 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">+$20</button>
+              <div class="relative w-14">
+                <span class="absolute left-1.5 top-1 text-xs text-slate-500">$</span>
+                <input type="number" id="custom-markup-input" value="15" min="0" max="500" oninput="setCustomMarkup(this.value)" class="w-full bg-slate-900 rounded-lg pl-4 pr-1 py-1 text-xs font-mono font-bold text-white outline-none text-right" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Split Workspace: Left = Flight Results, Right = Live Client Copy-Paste Panel -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        
+        <!-- Flight Cards List (8 cols on XL) -->
+        <div class="xl:col-span-8 space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-sm font-bold text-slate-300">
+              Topilgan reyslar: <span id="visible-flights-count" class="text-emerald-400 font-mono">0</span> ta
+            </h2>
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+              <span>Saralash:</span>
+              <select id="sort-by" onchange="renderFlights()" class="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-slate-200 outline-none">
+                <option value="date">Sana bo'yicha (yaqini oldin)</option>
+                <option value="price-asc">Narx bo'yicha (arzonidan)</option>
+                <option value="seats-desc">Joylar soni (ko'pidan)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="flights-container" class="space-y-2.5">
+            <!-- Flight Cards injected by JS -->
+          </div>
+        </div>
+
+        <!-- Sticky Client Reply Generator & Partner Quick Message (4 cols on XL) -->
+        <div class="xl:col-span-4 xl:sticky xl:top-20 space-y-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                <h3 class="text-sm font-extrabold text-white tracking-tight">MIJOZGA TAYYOR JAVOB</h3>
+              </div>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                🔒 Kassa & Hamkor yashirilgan
+              </span>
+            </div>
+
+            <!-- Language Switcher Tabs -->
+            <div class="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 mb-3">
+              <button onclick="setReplyLang('uz_lat')" id="lang-btn-uz_lat" class="reply-lang-btn py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition-all">O'zbekcha</button>
+              <button onclick="setReplyLang('uz_cyr')" id="lang-btn-uz_cyr" class="reply-lang-btn py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all">Ўзбекча</button>
+              <button onclick="setReplyLang('ru')" id="lang-btn-ru" class="reply-lang-btn py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all">Русский</button>
+            </div>
+
+            <!-- Selected Flight Summary Pill -->
+            <div id="selected-flight-meta" class="mb-2.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800/90 text-xs text-slate-400">
+              Chap tomondan reysni tanlang ("Javob tayyorlash" tugmasini bosing).
+            </div>
+
+            <!-- Editable Sanitized Message Textarea -->
+            <textarea id="client-reply-textarea" rows="9" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl p-3 text-xs sm:text-sm text-slate-100 leading-relaxed outline-none resize-none" placeholder="Reys tanlanganda mijozga yuboriladigan toza matn shu yerda avtomatik hosil bo'ladi..."></textarea>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+              <button onclick="copyClientReply()" class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-950/50 transition-all flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"/></svg>
+                <span>Mijozga Nusxalash</span>
+              </button>
+
+              <button onclick="copyPartnerBookingRequest()" id="copy-partner-btn" disabled class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-bold text-xs sm:text-sm border border-slate-700 transition-all flex items-center justify-center gap-2" title="Hamkorga joy so'rash uchun tezkor xabar">
+                <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
+                <span>Hamkorga So'rov</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DATABASE UPLOAD ("AKTUAL BAZA") ==================== -->
+    <section id="view-upload" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <!-- Paste Box & Controls (8 cols) -->
+        <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-lg">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-white">Aktual Baza Yuklash (Telegram Xabarlar)</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Hamkorlar tashlagan xom matnlarni shu yerga tashlang. Tizim reys egasini, kassa narxini va joylarni avtomatik ajratadi.</p>
+            </div>
+            <button onclick="loadSampleDatabase()" class="px-3.5 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 text-xs font-bold transition-all flex items-center gap-1.5">
+              <span>⚡ Namuna baza yuklash (Test)</span>
+            </button>
+          </div>
+
+          <!-- Optional Default Owner Override for single-partner paste -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-950 p-3 rounded-xl border border-slate-800">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Agar matnda hamkor nomi yozilmagan bo'lsa:</label>
+              <select id="upload-fallback-partner" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs sm:text-sm text-white outline-none">
+                <option value="AUTO">Avtomatik aniqlash (Matn ichidan)</option>
+                <!-- Verified partners populated dynamically -->
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Standart bagaj (agar ko'rsatilmagan bo'lsa):</label>
+              <input type="text" id="upload-default-baggage" value="20kg + 7kg bagaj" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs sm:text-sm text-white outline-none" />
+            </div>
+          </div>
+
+          <!-- Raw Telegram Textarea -->
+          <div>
+            <textarea id="raw-flights-textarea" rows="13" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl p-4 font-mono text-xs sm:text-sm text-slate-100 placeholder-slate-600 leading-relaxed outline-none" placeholder="Misol uchun:
+FARRUX PAXLAVON
+03DEC C6-332 MED-TAS 17:30 - 00:10 280$ 20HK
+09.12.26 JED 11:40 TAS 19:40 HY338 Kassa 270 (12 joy)
+
+Abdullokh JaloL
+12.12 TAS-MED 08:20-11:45 9S-501 265$ 15HK 23kg+8kg"></textarea>
+          </div>
+
+          <!-- Replace All vs Append Action Buttons -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <div class="flex flex-wrap items-center gap-3">
+              <button onclick="processUpload('replace')" class="px-5 py-3 rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-950/50 transition-all flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                <span>Yangi baza (Replace All)</span>
+              </button>
+
+              <button onclick="processUpload('append')" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-950/50 transition-all flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                <span>Qo'shish (Append)</span>
+              </button>
+            </div>
+
+            <button onclick="clearDatabaseConfirm()" class="px-3.5 py-2.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/30 text-rose-300 text-xs font-bold transition-all">
+              Bazani tozalash
+            </button>
+          </div>
+        </div>
+
+        <!-- Guide & Whitelist Status Card (4 cols) -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-extrabold text-emerald-400 uppercase tracking-wider">Qanday formatlarni tushunadi?</h3>
+            <ul class="space-y-2.5 text-xs text-slate-300">
+              <li class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-[11px] text-slate-300">
+                <span class="text-emerald-400 font-bold block mb-1">1-format (Qisqa):</span>
+                03DEC C6-332 MED-TAS 17:30 - 00:10 280$ 20HK
+              </li>
+              <li class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-[11px] text-slate-300">
+                <span class="text-emerald-400 font-bold block mb-1">2-format (Kassa yozuvi):</span>
+                09.12.26 JED 11:40 TAS 19:40 HY338 Kassa 270
+              </li>
+              <li class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-[11px] text-slate-300">
+                <span class="text-emerald-400 font-bold block mb-1">3-format (Ko'p hamkorli blok):</span>
+                Blok tepasida hamkor ismi (masalan: <span class="text-amber-300">FARRUX PAXLAVON</span>) yozilsa, pastidagi barcha reyslar shu hamkorga biriktiriladi.
+              </li>
+            </ul>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+            <h3 class="text-sm font-extrabold text-white">Tasdiqlangan 6 Hamkor (Whitelist)</h3>
+            <p class="text-xs text-slate-400">Faqat ushbu hamkorlarning reyslari ishonchli hisoblanadi:</p>
+            <div id="upload-partners-badge-list" class="flex flex-wrap gap-1.5 pt-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: TELEGRAM CHANNEL POST GENERATOR ("KANALGA") ==================== -->
+    <section id="view-channel" class="hidden">
+      <div class="max-w-4xl mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">Telegram Kanal Uchun Tayyor Post</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Barcha <strong class="text-rose-400">Kassa narxlari</strong> va <strong class="text-rose-400">Hamkor ismlari</strong> avtomatik o'chirilgan holda xronologik tartibda tuziladi.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="flex items-center gap-2 text-xs text-slate-300 bg-slate-950 px-3 py-2 rounded-xl border border-slate-800 cursor-pointer">
+              <input type="checkbox" id="channel-show-seats" checked onchange="generateChannelPost()" class="accent-emerald-500 rounded" />
+              <span>Joy holatini ko'rsatish</span>
+            </label>
+            <button onclick="copyChannelPost()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-950/50 transition-all flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"/></svg>
+              <span>Postni Nusxalash</span>
+            </button>
+          </div>
+        </div>
+
+        <textarea id="channel-post-output" rows="18" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl p-4 font-sans text-sm text-slate-100 leading-relaxed outline-none"></textarea>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SETTINGS & WHITELIST MANAGEMENT ==================== -->
+    <section id="view-settings" class="hidden">
+      <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-5">
+        
+        <!-- Verified Partners Whitelist Management -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-extrabold text-white">Tasdiqlangan Hamkorlar (Whitelist)</h2>
+              <p class="text-xs text-slate-400">Faqat ushbu ro'yxatdagi hamkorlar ishonchli deb belgilanadi.</p>
+            </div>
+            <button onclick="resetDefaultPartners()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition-all">
+              Standart 6 taga qaytarish
+            </button>
+          </div>
+
+          <div class="flex gap-2">
+            <input type="text" id="new-partner-input" placeholder="Yangi hamkor nomi..." class="flex-1 bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-sm text-white outline-none" />
+            <button onclick="addPartner()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-all">
+              + Qo'shish
+            </button>
+          </div>
+
+          <div id="settings-partners-list" class="space-y-2 max-h-80 overflow-y-auto pr-1">
+            <!-- Partner rows populated by JS -->
+          </div>
+        </div>
+
+        <!-- Agency Contact Footer & Optional Gemini AI Key -->
+        <div class="space-y-5">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h2 class="text-base font-extrabold text-white">Agentlik Kontaktlari (Kanal posti uchun)</h2>
+            <p class="text-xs text-slate-400">Telegram kanal postining eng pastki qismiga avtomatik qo'shiladi.</p>
+            
+            <div class="space-y-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Agentlik nomi</label>
+                <input type="text" id="setting-agency-name" oninput="saveAgencySettings()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Telefon raqamlar</label>
+                <input type="text" id="setting-agency-phones" oninput="saveAgencySettings()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Telegram menejer / Manzil</label>
+                <input type="text" id="setting-agency-tg" oninput="saveAgencySettings()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Optional Gemini API Key for AI Screenshot & Messy Text Parsing -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold text-white">Gemini AI Integratsiyasi (Ixtiyoriy)</h2>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-semibold">Skrinshot OCR</span>
+            </div>
+            <p class="text-xs text-slate-400">Tizim internetsiz ham o'zining ichki algoritmi bilan ishlaydi. Agar mijoz tashlagan murakkab rasm/skrinshotlarni AI orqali o'qitmoqchi bo'lsangiz, Gemini API kalitini kiriting:</p>
+            <input type="password" id="setting-gemini-key" oninput="saveAgencySettings()" placeholder="AIzaSy..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm font-mono text-white outline-none" />
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+// ... existing code ... -->
+    // ==================== NAVIGATION ====================
+    function switchTab(tabName) {
+      ['search', 'upload', 'channel', 'settings'].forEach(t => {
+        document.getElementById('view-' + t).classList.add('hidden');
+        const btn = document.getElementById('tab-btn-' + t);
+        btn.classList.remove('bg-emerald-600', 'text-white', 'shadow');
+        btn.classList.add('text-slate-400');
+      });
+
+      document.getElementById('view-' + tabName).classList.remove('hidden');
+      const activeBtn = document.getElementById('tab-btn-' + tabName);
+      activeBtn.classList.add('bg-emerald-600', 'text-white', 'shadow');
+      activeBtn.classList.remove('text-slate-400');
+
+      if (tabName === 'channel') generateChannelPost();
+    }
+
+    // ==================== UTILITIES ====================
+// ... existing code ... -->
