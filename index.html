@@ -387,6 +387,13 @@ Abdullokh JaloL
                 <span class="text-emerald-400 font-bold block mb-1">5-format (Ko'p hamkorli blok):</span>
                 Blok tepasida hamkor ismi (masalan: <span class="text-amber-300">FARRUX PAXLAVON</span>) yozilsa, pastidagi barcha reyslar shu hamkorga biriktiriladi.
               </li>
+              <li class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-[11px] text-slate-300">
+                <span class="text-emerald-400 font-bold block mb-1">6-format (Kanal e'loni, bo'lim sarlavhasi bilan):</span>
+                TOSHKENT — MADINA (OW)<br />• 09.12 | 16:00 – 20:30 | 7Q125 — 405$
+              </li>
+              <li class="text-[11px] text-slate-400 leading-relaxed">
+                OW e'lonlarda yo'nalish sarlavhadan olinadi; shahar nomlari (Farg'ona, Namangan, Termiz) ham taniladi. Ustunlarni ajratuvchi "|" belgisi saqlanadi, bagaj ko'rsatilmaganida standart bagaj maydonidagi qiymat qo'llanadi. Yilsiz sana yil almashganida kelayotgan yanvar deb aniqlanadi. Borish-kelish (RT) yozuvlari hozircha bu bir tomonlama bazaga kiritilmaydi.
+              </li>
               <li class="text-[11px] text-slate-400 leading-relaxed">
                 Har bir reys alohida yozuv bo'lib qo'shiladi. Narx, joylar yoki bagaj keyingi qatorga tushib qolsa ham, oldingi reysga biriktiriladi.
               </li>
@@ -522,7 +529,9 @@ Abdullokh JaloL
       TAS: ['tas', 'toshkent', 'ташкент', 'tashkent', 'toşkent', 'тошкент'],
       MED: ['med', 'madina', 'мадина', 'medina', 'медина', 'мадинa'],
       JED: ['jed', 'jeddah', 'jidda', 'джидда', 'jiddah', 'jedda', 'джидда'],
-      NMA: ['nma', 'namangan', 'наманган', 'namangon']
+      NMA: ['nma', 'namangan', 'наманган', 'namangon'],
+      FGA: ['fga', 'fargona', 'farg‘ona', 'fargʻona', 'fergana', 'фергана'],
+      TER: ['ter', 'termiz', 'termez', 'термез']
     };
 
     const UZ_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
@@ -658,6 +667,9 @@ Abdullokh JaloL
       if (y < 100) y += 2000;
       const d = Math.min(Math.max(day, 1), 31);
       const m = Math.min(Math.max(month, 1), 12);
+      // Yilsiz sanalar yil chegarasidan o'tgan e'lonlarda (masalan, 04.01)
+      // kelayotgan yanvarni o'tgan yil deb qabul qilmasin.
+      if (!year && m <= now.getMonth() + 1 - 6) y += 1;
       return toIso(y, m, d);
     }
 
@@ -875,8 +887,9 @@ Abdullokh JaloL
 
       // Avval shahar nomlari (matn tartibida) — "Toshkent Madina"
       raw.replace(/[.,!?;:()\-–—\/\\]/g, ' ').split(/\s+/).filter(Boolean).forEach(w => {
-        const code = normalizeCity(w);
-        if (code && /^[A-Za-zА-Яа-яЎўҒғҚқҲҳ]{3,}$/.test(w)) consider(code);
+        const word = w.replace(/[‘’ʻʼ']/g, '');
+        const code = normalizeCity(word);
+        if (code && /^[A-Za-zА-Яа-яЎўҒғҚқҲҳ]{3,}$/.test(word)) consider(code);
       });
 
       // Keyin aniq 3 harfli kodlar (TAS-MED, TAS → MED)
@@ -924,7 +937,9 @@ Abdullokh JaloL
       // 1) So'z oldin kelgan holat: "joy 12", "мест 10"
       let m = t.match(new RegExp(WORD + '\\s*[:=]?\\s*(\\d{1,3})\\b', 'i'));
       if (m && valid(+m[1])) return +m[1];
-      // 2) Son oldin kelgan holat: "12 joy", "(8 joy)"
+      // 2) E'lonlardagi "19 ta" shakli va so'ng "12 joy" kabi yozuvlar
+      m = t.match(/(\d{1,3})\s*ta\b/i);
+      if (m && valid(+m[1])) return +m[1];
       m = t.match(new RegExp('(\\d{1,3})\\s*(?:ta\\s*)?' + WORD, 'i'));
       if (m && valid(+m[1])) return +m[1];
       return null;
@@ -948,6 +963,8 @@ Abdullokh JaloL
       const unknownPartners = new Set();
       const problems = [];
       let currentPartner = fallbackPartner && fallbackPartner !== 'AUTO' ? fallbackPartner : '';
+      let currentRoute = '';
+      let currentTripType = 'OW';
 
       const routeRe = /\b([A-Z]{3})\s*[-–>➔→]\s*([A-Z]{3})\b/;
 
@@ -966,6 +983,10 @@ Abdullokh JaloL
 
         const dateIso = extractDate(seg);
         if (!dateIso) return null;
+        // Qaytish-kelish narxi bir tomonlama reys narxidan farq qiladi; hozirgi
+        // baza modeli OW reyslarini saqlaydi, shuning uchun RT yozuvini noto'g'ri
+        // ravishda bitta yo'nalish sifatida kiritmaymiz.
+        if (currentTripType === 'RT') return null;
 
         const noDate = stripDates(seg).replace(/\s+/g, ' ').trim();
 
@@ -977,6 +998,9 @@ Abdullokh JaloL
           const cities = extractCityCodes(noDate.replace(routeRe, ' '));
           if (cities.length >= 2) route = cities[0] + '-' + cities[1];
         }
+        // E'lon formatida yo'nalish ko'pincha alohida sarlavhada beriladi:
+        // "TOSHKENT — MADINA (OW)" dan keyingi qatorlarda faqat sana/vaqt/reys bor.
+        if (!route && currentRoute) route = currentRoute;
         if (!route) return null; // yo'nalish to'liq bo'lmasa reys hisoblanmaydi
 
         // Vaqtlar (yo'nalish kodlarini chiqarib tashlaymiz)
@@ -1012,8 +1036,13 @@ Abdullokh JaloL
       //  - bir qatorda bir nechta sana uchrasa, har bir sana oldidan bo'linadi
       //    (agar oldingi bo'lakda vaqt yoki yo'nalish bo'lsa)
       function splitIntoSegments(line) {
-        const chunks = String(line || '')
-          .split(/\s*(?:\||;|\u2022|\u00b7)\s*/)
+        // "|" ko'pincha sana | vaqt | reys | narx ustunlarini ajratadi.
+        // Bir sanali qatorda shu belgi orqali bo'lmaymiz; ko'p sanali qatorda
+        // esa u hanuz bir qatorda bir nechta reysni ajratib turadi.
+        const hasMultipleDates = findDates(line).length > 1;
+        const chunks = (hasMultipleDates
+          ? String(line || '').split(/\s*(?:\||;|\u2022|\u00b7)\s*/)
+          : String(line || '').split(/\s*(?:;|\u2022|\u00b7)\s*/))
           .map(c => c.trim())
           .filter(Boolean);
         const out = [];
@@ -1093,6 +1122,28 @@ Abdullokh JaloL
         if (!line) return;
 
         const hasDigit = /\d/.test(line);
+        if (/AKTUAL\s+AVIA|CHIPTAL/i.test(line) && !routeRe.test(line.toUpperCase())) return;
+
+        // E'lon sarlavhalari: yo'nalish alohida qatorda, reyslar keyingi qatorda.
+        // "VODIY VA VILOYATLARGA" kabi umumiy sarlavha oldingi yo'nalishni tozalaydi.
+        if (/\b(?:OW|RT)\b/i.test(line)) {
+          currentTripType = /\bRT\b/i.test(line) ? 'RT' : 'OW';
+          const headingRoute = line.toUpperCase().match(routeRe);
+          const headingCities = extractCityCodes(line);
+          currentRoute = headingRoute
+            ? headingRoute[1] + '-' + headingRoute[2]
+            : headingCities.length >= 2 ? headingCities[0] + '-' + headingCities[1] : '';
+          return;
+        }
+        if (currentTripType === 'RT' && hasDigit) {
+          problems.push({ line: line, reason: 'Borish-kelish (RT) hozircha bir tomonlama baza formatiga kiritilmaydi' });
+          return;
+        }
+        if (/VODIY|VILOYAT/i.test(line)) {
+          currentRoute = '';
+          currentTripType = 'OW';
+          return;
+        }
 
         // Hamkor sarlavhasi: raqamsiz, qisqa, faqat harflardan iborat qator
         if (!hasDigit && line.length >= 3 && line.length <= 60) {
@@ -1471,7 +1522,7 @@ Abdullokh JaloL
 
     // ==================== SO'ROVNI TAHLIL QILISH ====================
     function normalizeCity(word) {
-      const w = String(word || '').toLowerCase().trim();
+      const w = String(word || '').toLowerCase().trim().replace(/[‘’ʻʼ']/g, '');
       if (!w) return null;
       for (const code in CITY_ALIASES) {
         if (CITY_ALIASES[code].some(a => a === w || w.indexOf(a) === 0)) return code;
