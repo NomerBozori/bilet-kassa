@@ -107,10 +107,6 @@
         </button>
       </nav>
 
-      <!-- Strict Whitelist Lock Toggle & Audit Button -->
-      <div class="flex items-center gap-2">
-        <button onclick="toggleStrictWhitelist()" id="strict-lock-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-emerald-950/80 border-emerald-500/50 text-emerald-300 hover:bg-emerald-900/80" title="Faqat tasdiqlangan hamkorlarni ko'rsatish">
-          <svg id="strict-lock-icon" class="w-3.5 h-3.5 text-emerald-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd"/></svg>
       <!-- Strict Whitelist Lock Toggle -->
       <div class="flex items-center gap-2">
         <button onclick="toggleStrictWhitelist()" id="strict-lock-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-emerald-950/80 border-emerald-500/50 text-emerald-300 hover:bg-emerald-900/80" title="Faqat tasdiqlangan hamkorlarni ko'rsatish">
@@ -487,23 +483,1185 @@ Abdullokh JaloL
   </main>
 
   <script>
-// ... existing code ... -->
-    // ==================== NAVIGATION ====================
-    function switchTab(tabName) {
-      ['search', 'upload', 'channel', 'settings'].forEach(t => {
-        document.getElementById('view-' + t).classList.add('hidden');
-        const btn = document.getElementById('tab-btn-' + t);
-        btn.classList.remove('bg-emerald-600', 'text-white', 'shadow');
-        btn.classList.add('text-slate-400');
-      });
+    /* =====================================================================
+       UMRA AVIA B2B — Operator Terminali
+       Barcha tugmalar uchun ishlaydigan mantiq (state, parser, render, AI)
+       ===================================================================== */
 
-      document.getElementById('view-' + tabName).classList.remove('hidden');
-      const activeBtn = document.getElementById('tab-btn-' + tabName);
-      activeBtn.classList.add('bg-emerald-600', 'text-white', 'shadow');
-      activeBtn.classList.remove('text-slate-400');
+    // ==================== KONSTANTALAR ====================
+    const STORAGE_KEYS = {
+      flights: 'umra_flights_v1',
+      partners: 'umra_partners_v1',
+      agency: 'umra_agency_v1',
+      ui: 'umra_ui_v1'
+    };
 
-      if (tabName === 'channel') generateChannelPost();
+    const DEFAULT_PARTNERS = [
+      'FARRUX PAXLAVON',
+      'ABDULLOKH JALOL',
+      'SAID TRAVEL',
+      'MEHR GROUP',
+      'AL-BARAKA TOURS',
+      'NUR TRAVEL'
+    ];
+
+    const CITY_ALIASES = {
+      TAS: ['tas', 'toshkent', 'ташкент', 'tashkent', 'toşkent'],
+      MED: ['med', 'madina', 'мадина', 'medina', 'мадина'],
+      JED: ['jed', 'jeddah', 'jidda', 'джидда', 'jiddah', 'jedda'],
+      NMA: ['nma', 'namangan', 'наманган']
+    };
+
+    const UZ_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+    const ENG_MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+    // ==================== GLOBAL STATE ====================
+    const state = {
+      flights: [],
+      partners: [],
+      agency: { name: 'UMRA AVIA', phones: '+998 90 000 00 00', tg: '@umra_avia' },
+      geminiKey: '',
+      strictWhitelist: true,
+      route: 'ALL',
+      query: '',
+      dateFilter: '',
+      partnerFilter: 'ALL',
+      passengers: 1,
+      markup: 15,
+      sortBy: 'date',
+      replyLang: 'uz_lat',
+      selectedFlightId: null,
+      scope: 'client' // 'client' | 'channel'
+    };
+    window.state = state; // debug / konsol uchun
+
+    // ==================== KICHIK YORDAMCHILAR ====================
+    function $(id) { return document.getElementById(id); }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    // ==================== UTILITIES ====================
-// ... existing code ... -->
+    function normalizeName(name) {
+      return String(name || '').toUpperCase().replace(/\s+/g, ' ').trim();
+    }
+
+    function isVerifiedPartner(name) {
+      const n = normalizeName(name);
+      return state.partners.some(p => normalizeName(p) === n);
+    }
+
+    function toast(message, type) {
+      const container = $('toast-container');
+      if (!container) return;
+      const styles = {
+        success: 'bg-emerald-600/95 border-emerald-400/50',
+        error: 'bg-rose-600/95 border-rose-400/50',
+        info: 'bg-slate-800/95 border-slate-600/60',
+        warn: 'bg-amber-600/95 border-amber-400/50'
+      };
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto px-4 py-2.5 rounded-xl border text-sm font-semibold text-white shadow-xl backdrop-blur transition-all duration-300 opacity-0 translate-y-2 ' + (styles[type] || styles.info);
+      container.appendChild(el);
+      el.textContent = message;
+      const raf = window.requestAnimationFrame || function (cb) { return setTimeout(cb, 16); };
+      raf(() => el.classList.remove('opacity-0', 'translate-y-2'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function copyText(text, successMessage) {
+      const value = String(text || '');
+      if (!value.trim()) { toast('Nusxalash uchun matn bo\'sh', 'warn'); return; }
+
+      const done = () => toast(successMessage || 'Nusxalandi ✔', 'success');
+      const fallback = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = value;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          done();
+        } catch (e) {
+          toast('Nusxalash imkoni bo\'lmadi — matnni qo\'lda belgilang', 'error');
+        }
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(value).then(done).catch(fallback);
+      } else {
+        fallback();
+      }
+    }
+
+    // ==================== PERSISTENCE ====================
+    function loadStorage() {
+      try {
+        const flights = JSON.parse(localStorage.getItem(STORAGE_KEYS.flights) || 'null');
+        const partners = JSON.parse(localStorage.getItem(STORAGE_KEYS.partners) || 'null');
+        const agency = JSON.parse(localStorage.getItem(STORAGE_KEYS.agency) || 'null');
+
+        state.partners = Array.isArray(partners) && partners.length ? partners : DEFAULT_PARTNERS.slice();
+        state.agency = Object.assign({ name: 'UMRA AVIA', phones: '+998 90 000 00 00', tg: '@umra_avia' }, agency || {});
+        state.flights = Array.isArray(flights) ? flights : buildSampleFlights();
+        if (!Array.isArray(flights)) saveFlights();
+      } catch (e) {
+        state.partners = DEFAULT_PARTNERS.slice();
+        state.flights = buildSampleFlights();
+      }
+    }
+
+    function saveFlights() {
+      try { localStorage.setItem(STORAGE_KEYS.flights, JSON.stringify(state.flights)); } catch (e) { /* ignore quota */ }
+    }
+    function savePartners() {
+      try { localStorage.setItem(STORAGE_KEYS.partners, JSON.stringify(state.partners)); } catch (e) { /* ignore */ }
+    }
+    function saveAgency() {
+      try { localStorage.setItem(STORAGE_KEYS.agency, JSON.stringify(state.agency)); } catch (e) { /* ignore */ }
+    }
+
+    // ==================== SANA YORDAMCHILARI ====================
+    function today() {
+      const d = new Date();
+      return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+
+    function toIso(y, m, d) {
+      return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    }
+
+    function isoFromParts(day, month, year) {
+      const now = new Date();
+      let y = year || now.getFullYear();
+      if (y < 100) y += 2000;
+      const d = Math.min(Math.max(day, 1), 31);
+      const m = Math.min(Math.max(month, 1), 12);
+      return toIso(y, m, d);
+    }
+
+    function parseDateToken(token) {
+      if (!token) return null;
+      const t = token.trim().toUpperCase().replace(/[.,]$/, '');
+
+      // 12.12 / 12/12/26 / 12-12-2026
+      let m = t.match(/^(\d{1,2})[.\/\-](\d{1,2})(?:[.\/\-](\d{2,4}))?$/);
+      if (m) return isoFromParts(+m[1], +m[2], m[3] ? +m[3] : null);
+
+      // 03DEC yoki 3DEK
+      m = t.match(/^(\d{1,2})\s*([A-Z]{3})$/);
+      if (m) {
+        let idx = ENG_MONTHS.indexOf(m[2]);
+        if (idx < 0) idx = UZ_MONTHS.findIndex(n => n.slice(0, 3).toUpperCase() === m[2]);
+        if (idx >= 0) return isoFromParts(+m[1], idx + 1, null);
+      }
+
+      // 12 dekabr / 12-декабря
+      m = t.match(/^(\d{1,2})\s*([A-Za-zА-Яа-яЎўҒғҚқҲҳ]+)$/);
+      if (m) {
+        const word = m[2].toLowerCase().slice(0, 3);
+        const idx = UZ_MONTHS.findIndex(n => n.slice(0, 3) === word) >= 0
+          ? UZ_MONTHS.findIndex(n => n.slice(0, 3) === word)
+          : ENG_MONTHS.findIndex(n => n.toLowerCase() === word);
+        if (idx >= 0) return isoFromParts(+m[1], idx + 1, null);
+      }
+      return null;
+    }
+
+    function formatDate(iso) {
+      const parts = String(iso || '').split('-');
+      if (parts.length !== 3) return String(iso || '');
+      return parts[2] + '.' + parts[1] + '.' + parts[0].slice(2);
+    }
+
+    function formatDateLong(iso) {
+      const parts = String(iso || '').split('-');
+      if (parts.length !== 3) return String(iso || '');
+      const d = +parts[2], mIdx = +parts[1] - 1;
+      const month = UZ_MONTHS[mIdx] ? UZ_MONTHS[mIdx].charAt(0).toUpperCase() + UZ_MONTHS[mIdx].slice(1) : '';
+      return d + '-' + month + ', ' + parts[0];
+    }
+
+    function daysUntil(iso) {
+      const parts = String(iso || '').split('-');
+      if (parts.length !== 3) return 99999;
+      const target = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+      return Math.round((target - today()) / 86400000);
+    }
+
+    function routeLabel(route) {
+      return String(route || '').replace('-', ' ➔ ');
+    }
+
+    // ==================== NAMUNA BAZA ====================
+    function buildSampleFlights() {
+      const now = new Date();
+      const iso = (offset) => {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+        return toIso(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      };
+      const raw = [
+        { date: iso(3), route: 'TAS-MED', carrier: '9S-501', dep: '08:20', arr: '11:45', price: 265, seats: 23, baggage: '23kg + 8kg', partner: 'FARRUX PAXLAVON' },
+        { date: iso(4), route: 'MED-TAS', carrier: 'C6-332', dep: '17:30', arr: '00:10', price: 280, seats: 17, baggage: '20kg + 7kg', partner: 'FARRUX PAXLAVON' },
+        { date: iso(5), route: 'TAS-JED', carrier: 'HY-338', dep: '11:40', arr: '19:40', price: 270, seats: 12, baggage: '20kg + 7kg', partner: 'ABDULLOKH JALOL' },
+        { date: iso(5), route: 'JED-TAS', carrier: 'HY-337', dep: '21:10', arr: '04:55', price: 275, seats: 8, baggage: '30kg + 7kg', partner: 'ABDULLOKH JALOL' },
+        { date: iso(6), route: 'MED-NMA', carrier: 'C6-712', dep: '14:15', arr: '22:35', price: 290, seats: 5, baggage: '20kg + 7kg', partner: 'SAID TRAVEL' },
+        { date: iso(6), route: 'NMA-MED', carrier: 'C6-711', dep: '03:40', arr: '09:50', price: 285, seats: 31, baggage: '20kg + 7kg', partner: 'MEHR GROUP' },
+        { date: iso(8), route: 'TAS-MED', carrier: '9S-503', dep: '07:10', arr: '10:25', price: 259, seats: 2, baggage: '20kg + 7kg', partner: 'AL-BARAKA TOURS' },
+        { date: iso(9), route: 'JED-TAS', carrier: 'HY-339', dep: '13:25', arr: '21:05', price: 268, seats: 19, baggage: '23kg + 8kg', partner: 'NUR TRAVEL' }
+      ];
+      return raw.map((f, i) => Object.assign({}, f, {
+        id: 'fl-' + Date.now() + '-' + i,
+        verified: isVerifiedPartner(f.partner)
+      }));
+    }
+
+    // ==================== MATN PARSERI ====================
+    function parseFlightsText(text, fallbackPartner, defaultBaggage) {
+      const lines = String(text || '').split(/\r?\n/);
+      const result = [];
+      const unknownPartners = new Set();
+      let currentPartner = fallbackPartner && fallbackPartner !== 'AUTO' ? fallbackPartner : '';
+      let skipped = 0;
+
+      const timeRe = /\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/g;
+      // HY338, C6-332, 9S-501, KC 902 kabi formatlar
+      const carrierRe = /\b((?:[A-Z]{2}|[A-Z]\d|\d[A-Z])\s?-?\s?\d{2,4})\b/;
+
+      lines.forEach(rawLine => {
+        const line = rawLine.replace(/\s+/g, ' ').trim();
+        if (!line) return;
+
+        const hasDigit = /\d/.test(line);
+        const hasMoney = /[$€]|kassa|касса/i.test(line);
+
+        // Hamkor sarlavhasi: raqamsiz, qisqa matn
+        if (!hasDigit && !hasMoney && line.length >= 3 && line.length <= 40 && line.split(' ').length <= 4) {
+          const candidate = normalizeName(line.replace(/[:•\-–—]+$/g, ''));
+          if (candidate && !/^(JOY|JOYLAR|BAGAJ|NARX|SANA|ESLATMA)$/.test(candidate)) {
+            currentPartner = candidate;
+            if (!isVerifiedPartner(candidate)) unknownPartners.add(candidate);
+          }
+          return;
+        }
+
+        if (!hasDigit) { skipped++; return; }
+
+        const tokens = line.split(' ');
+
+        // 1) Sana (topilgan token qatordan olib tashlanadi — vaqt bilan aralashmasin)
+        let dateIso = null;
+        let dateToken = null;
+        for (const tk of tokens) {
+          const d = parseDateToken(tk);
+          if (d) { dateIso = d; dateToken = tk; break; }
+        }
+        if (!dateIso) { skipped++; return; }
+
+        const lineNoDate = dateToken
+          ? line.replace(new RegExp('(^|\\s)' + dateToken.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=\\s|$)'), ' ')
+          : line;
+
+        // 2) Vaqtlar
+        const times = lineNoDate.match(timeRe) || [];
+        const isKassaLine = /kassa|касса/i.test(line);
+        if (times.length < 2 && !isKassaLine) { skipped++; return; }
+        const dep = times[0] || '';
+        const arr = times[1] || '';
+
+        // 3) Yo'nalish
+        let route = '';
+        const routeMatch = line.match(/\b([A-Z]{3})\s*[-–>➔]\s*([A-Z]{3})\b/);
+        if (routeMatch) {
+          route = routeMatch[1] + '-' + routeMatch[2];
+        } else {
+          const airports = line.match(/\b(TAS|MED|JED|NMA)\b/g);
+          if (airports && airports.length >= 2) route = airports[0] + '-' + airports[1];
+        }
+        if (!route) { skipped++; return; }
+
+        // 4) Reys raqami
+        let carrier = '';
+        const carrierMatch = line.match(carrierRe);
+        if (carrierMatch) carrier = carrierMatch[1].replace(/\s+/g, '');
+        if (!carrier) carrier = '—';
+
+        // 5) Narx
+        let price = 0;
+        const kassaMatch = line.match(/(?:kassa|касса|narx|цена)\s*[:=]?\s*(\d{2,5})/i);
+        if (kassaMatch) {
+          price = +kassaMatch[1];
+        } else {
+          const dollarMatch = line.match(/(\d{2,5})\s*[$€]|[$€]\s*(\d{2,5})/);
+          if (dollarMatch) price = +(dollarMatch[1] || dollarMatch[2]);
+        }
+        if (!price) {
+          const plain = line.match(/\b(\d{2,4})\b/g) || [];
+          const filtered = plain.map(Number).filter(n => n >= 80 && n <= 3000);
+          if (filtered.length) price = filtered[filtered.length - 1];
+        }
+        if (!price) { skipped++; return; }
+
+        // 6) Joylar
+        let seats = null;
+        const seatMatch = line.match(/(\d{1,3})\s*(?:joy|jo(y)?|o'?rin|мест|seat)/i)
+          || line.match(/\((?:[^)]*?)(\d{1,3})\s*(?:joy|мест)/i);
+        if (seatMatch) seats = +seatMatch[1];
+
+        // 7) Bagaj: "23kg+8kg" > "20kg" > "20HK" (qo'l bagaji) > standart
+        let baggage = '';
+        const fullBag = line.match(/(\d{1,2})\s*(?:kg|кг)\s*\+\s*(\d{1,2})\s*(?:kg|кг)/i);
+        if (fullBag) {
+          baggage = fullBag[1] + 'kg + ' + fullBag[2] + 'kg';
+        } else {
+          const singleBag = line.match(/(\d{1,2})\s*(?:kg|кг)\b/i);
+          if (singleBag) baggage = singleBag[1] + 'kg';
+          else {
+            const handBag = line.match(/(\d{1,2})\s*(?:hk|hl)\b/i);
+            if (handBag) baggage = handBag[1] + 'kg qo\'l bagaji';
+          }
+        }
+        if (!baggage) baggage = defaultBaggage || '20kg + 7kg';
+
+        const partner = currentPartner || 'NOMA\'LUM';
+
+        result.push({
+          id: 'fl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+          date: dateIso,
+          route,
+          carrier,
+          dep,
+          arr,
+          price,
+          seats: seats == null ? 0 : seats,
+          seatsKnown: seats != null,
+          baggage,
+          partner,
+          verified: isVerifiedPartner(partner)
+        });
+      });
+
+      return { flights: result, skipped, unknownPartners: Array.from(unknownPartners) };
+    }
+
+    // ==================== RENDER ====================
+    function getSellingPrice(flight) {
+      return Math.round(flight.price + Number(state.markup || 0));
+    }
+
+    function filteredFlights() {
+      let list = state.flights.slice();
+
+      if (state.strictWhitelist) list = list.filter(f => isVerifiedPartner(f.partner));
+
+      if (state.route !== 'ALL') list = list.filter(f => f.route === state.route);
+
+      if (state.partnerFilter !== 'ALL') {
+        list = list.filter(f => normalizeName(f.partner) === normalizeName(state.partnerFilter));
+      }
+
+      const q = String(state.query || '').toLowerCase().trim();
+      if (q) {
+        list = list.filter(f => {
+          const haystack = [f.route, f.carrier, f.partner, formatDate(f.date), f.dep, f.arr, f.baggage].join(' ').toLowerCase();
+          return haystack.indexOf(q) >= 0;
+        });
+      }
+
+      const df = String(state.dateFilter || '').trim();
+      if (df) {
+        const needle = df.replace(/\s/g, '');
+        list = list.filter(f => formatDate(f.date).indexOf(needle) >= 0 || f.date.indexOf(needle) >= 0);
+      }
+
+      if (state.sortBy === 'price-asc') list.sort((a, b) => getSellingPrice(a) - getSellingPrice(b));
+      else if (state.sortBy === 'seats-desc') list.sort((a, b) => (b.seats || 0) - (a.seats || 0));
+      else list.sort((a, b) => (a.date + (a.dep || '')).localeCompare(b.date + (b.dep || '')));
+
+      return list;
+    }
+
+    function renderFlights() {
+      const container = $('flights-container');
+      if (!container) return;
+
+      const list = filteredFlights();
+
+      // Filter inputlarini statedan sinxronlash
+      if ($('filter-search') && $('filter-search').value !== state.query) $('filter-search').value = state.query;
+      if ($('filter-date') && $('filter-date').value !== state.dateFilter) $('filter-date').value = state.dateFilter;
+      if ($('passenger-count') && String($('passenger-count').value) !== String(state.passengers)) $('passenger-count').value = state.passengers;
+
+      // Counters
+      $('visible-flights-count').textContent = list.length;
+      $('header-flight-count').textContent = state.flights.length;
+      $('header-last-updated').textContent = 'Yangilangan: ' + new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+
+      const hiddenByWhitelist = state.flights.filter(f => !isVerifiedPartner(f.partner)).length;
+      const warnPill = $('unverified-warning-pill');
+      if (warnPill) {
+        if (state.strictWhitelist && hiddenByWhitelist > 0) {
+          warnPill.classList.remove('hidden');
+          warnPill.classList.add('flex');
+          $('unverified-count').textContent = hiddenByWhitelist;
+        } else {
+          warnPill.classList.add('hidden');
+          warnPill.classList.remove('flex');
+        }
+      }
+
+      if (!list.length) {
+        container.innerHTML =
+          '<div class="bg-slate-900/60 border border-dashed border-slate-700 rounded-2xl p-10 text-center">' +
+          '<div class="text-3xl mb-2">🛬</div>' +
+          '<p class="text-sm font-bold text-slate-200">Mos reys topilmadi</p>' +
+          '<p class="text-xs text-slate-400 mt-1">Filtrlarni tozalang yoki "Aktual Baza Yuklash" bo\'limidan yangi bazani qo\'shing.</p>' +
+          '</div>';
+        updateSelectedFlightMeta();
+        return;
+      }
+
+      container.innerHTML = list.map(f => {
+        const selling = getSellingPrice(f);
+        const days = daysUntil(f.date);
+        const verified = isVerifiedPartner(f.partner);
+        const selected = state.selectedFlightId === f.id;
+
+        let dateBadge = '';
+        if (days === 0) dateBadge = '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">BUGUN</span>';
+        else if (days === 1) dateBadge = '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">ERTAGA</span>';
+        else if (days > 1 && days <= 7) dateBadge = '<span class="px-1.5 py-0.5 rounded bg-slate-700/70 text-slate-300 text-[10px] font-bold">' + days + ' kun</span>';
+
+        const seatsBadge = !f.seatsKnown || f.seats === 0
+          ? '<span class="text-slate-500">—</span>'
+          : f.seats <= 3
+            ? '<span class="text-rose-400 font-bold">' + f.seats + ' joy (kam!)</span>'
+            : '<span class="text-emerald-400 font-bold">' + f.seats + ' joy</span>';
+
+        return '' +
+          '<div class="bg-slate-900 border rounded-2xl p-3.5 sm:p-4 transition-all ' +
+          (selected ? 'border-emerald-500 ring-1 ring-emerald-500/40' : 'border-slate-800 hover:border-slate-700') + '">' +
+            '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+              '<div class="flex items-start gap-3 min-w-0">' +
+                '<div class="w-11 h-11 rounded-xl bg-slate-950 border border-slate-800 flex flex-col items-center justify-center shrink-0">' +
+                  '<span class="text-[10px] uppercase text-slate-500 font-bold leading-none">' + String(f.date).slice(5, 7) + '</span>' +
+                  '<span class="text-sm font-extrabold text-white leading-tight">' + String(f.date).slice(8, 10) + '</span>' +
+                '</div>' +
+                '<div class="min-w-0">' +
+                  '<div class="flex flex-wrap items-center gap-2">' +
+                    '<span class="text-sm sm:text-base font-extrabold text-white tracking-tight">' + escapeHtml(routeLabel(f.route)) + '</span>' +
+                    '<span class="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">' + escapeHtml(f.carrier) + '</span>' +
+                    dateBadge +
+                  '</div>' +
+                  '<div class="text-xs text-slate-400 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">' +
+                    '<span>📅 ' + formatDate(f.date) + '</span>' +
+                    '<span>🕓 ' + escapeHtml(f.dep || '—') + ' → ' + escapeHtml(f.arr || '—') + '</span>' +
+                    '<span>🧳 ' + escapeHtml(f.baggage) + '</span>' +
+                    '<span>💺 ' + seatsBadge + '</span>' +
+                  '</div>' +
+                  '<div class="text-[11px] mt-1.5 flex items-center gap-1.5">' +
+                    (verified
+                      ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">✔ ' + escapeHtml(f.partner) + '</span>'
+                      : '<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30 font-semibold">⚠ Tasdiqlanmagan: ' + escapeHtml(f.partner) + '</span>') +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex sm:flex-col items-end justify-between gap-2 shrink-0">' +
+                '<div class="text-right">' +
+                  '<div class="text-lg font-extrabold text-white tabular-nums">$' + selling + '</div>' +
+                  '<div class="text-[10px] text-slate-500">kishi boshiga</div>' +
+                  '<div class="text-[11px] text-emerald-400 font-semibold tabular-nums">' + state.passengers + ' kishi: $' + (selling * state.passengers) + '</div>' +
+                '</div>' +
+                '<div class="flex items-center gap-1.5">' +
+                  '<button onclick="selectFlight(\'' + f.id + '\')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all whitespace-nowrap">Javob tayyorlash</button>' +
+                  '<button onclick="deleteFlight(\'' + f.id + '\')" title="O\'chirish" class="px-2 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-900/70 text-slate-400 hover:text-rose-300 border border-slate-700 text-xs transition-all">✕</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+      }).join('');
+
+      updateSelectedFlightMeta();
+      if (state.scope === 'channel') generateChannelPost();
+    }
+
+    function refreshPartnerSelects() {
+      const filter = $('filter-partner');
+      if (filter) {
+        const current = state.partnerFilter;
+        filter.innerHTML = '<option value="ALL">Barcha hamkorlar</option>' +
+          state.partners.map(p => '<option value="' + escapeHtml(p) + '">' + escapeHtml(p) + '</option>').join('');
+        filter.value = state.partners.indexOf(current) >= 0 ? current : 'ALL';
+        state.partnerFilter = filter.value;
+      }
+
+      const fallback = $('upload-fallback-partner');
+      if (fallback) {
+        const current = fallback.value;
+        fallback.innerHTML = '<option value="AUTO">Avtomatik aniqlash (Matn ichidan)</option>' +
+          state.partners.map(p => '<option value="' + escapeHtml(p) + '">' + escapeHtml(p) + '</option>').join('');
+        if (Array.from(fallback.options).some(o => o.value === current)) fallback.value = current;
+      }
+
+      const badgeList = $('upload-partners-badge-list');
+      if (badgeList) {
+        badgeList.innerHTML = state.partners.map(p =>
+          '<span class="px-2 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-semibold text-emerald-300">' + escapeHtml(p) + '</span>'
+        ).join('');
+      }
+
+      const lockLabel = $('strict-lock-label');
+      if (lockLabel) lockLabel.textContent = state.partners.length + ' Hamkor: ' + (state.strictWhitelist ? 'QULFLANGAN' : 'OCHIQ');
+
+      renderSettingsPartners();
+    }
+
+    function renderSettingsPartners() {
+      const list = $('settings-partners-list');
+      if (!list) return;
+      if (!state.partners.length) {
+        list.innerHTML = '<p class="text-xs text-slate-500 py-4 text-center">Ro\'yxat bo\'sh. Yangi hamkor qo\'shing.</p>';
+        return;
+      }
+      list.innerHTML = state.partners.map((p, i) =>
+        '<div class="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">' +
+          '<div class="flex items-center gap-2 min-w-0">' +
+            '<span class="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-300 text-[11px] font-bold flex items-center justify-center shrink-0">' + (i + 1) + '</span>' +
+            '<span class="text-sm text-slate-200 font-semibold truncate">' + escapeHtml(p) + '</span>' +
+          '</div>' +
+          '<button onclick="removePartner(' + i + ')" class="text-xs text-slate-500 hover:text-rose-400 px-2 py-1 rounded-lg hover:bg-rose-950/40 transition-colors">O\'chirish</button>' +
+        '</div>'
+      ).join('');
+    }
+
+    // ==================== TAB / FILTR / KONTROLLAR ====================
+    function switchTab(tabName) {
+      ['search', 'upload', 'channel', 'settings'].forEach(t => {
+        const view = $('view-' + t);
+        if (view) view.classList.add('hidden');
+        const btn = $('tab-btn-' + t);
+        if (btn) {
+          btn.classList.remove('bg-emerald-600', 'text-white', 'shadow');
+          btn.classList.add('text-slate-400');
+        }
+      });
+
+      const activeView = $('view-' + tabName);
+      if (activeView) activeView.classList.remove('hidden');
+      const activeBtn = $('tab-btn-' + tabName);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-emerald-600', 'text-white', 'shadow');
+        activeBtn.classList.remove('text-slate-400');
+      }
+
+      state.scope = tabName === 'channel' ? 'channel' : 'client';
+      if (tabName === 'channel') generateChannelPost();
+      if (tabName === 'settings') { syncAgencyInputs(); refreshPartnerSelects(); }
+      if (tabName === 'upload') refreshPartnerSelects();
+    }
+
+    function setRouteFilter(route) {
+      state.route = route;
+      document.querySelectorAll('.route-pill').forEach(btn => {
+        const isActive = btn.getAttribute('data-route') === route;
+        btn.className = 'route-pill px-3 py-1.5 rounded-xl text-xs font-bold transition-all ' +
+          (isActive ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700');
+      });
+      renderFlights();
+    }
+
+    function clearFilters() {
+      state.route = 'ALL';
+      state.query = '';
+      state.dateFilter = '';
+      state.partnerFilter = 'ALL';
+      state.passengers = 1;
+      $('client-request-input').value = '';
+      $('filter-search').value = '';
+      $('filter-date').value = '';
+      $('passenger-count').value = 1;
+      if ($('filter-partner')) $('filter-partner').value = 'ALL';
+      $('ai-parse-status').classList.add('hidden');
+      setRouteFilter('ALL');
+      toast('Filtrlар tozalandi', 'info');
+    }
+
+    function changePassengers(delta) {
+      const input = $('passenger-count');
+      let val = parseInt(input.value, 10);
+      if (isNaN(val)) val = 1;
+      val = Math.min(50, Math.max(1, val + delta));
+      input.value = val;
+      state.passengers = val;
+      renderFlights();
+      buildReplyText();
+    }
+
+    function setMarkup(value) {
+      state.markup = Math.max(0, Number(value) || 0);
+      $('custom-markup-input').value = state.markup;
+      ['15', '20'].forEach(v => {
+        const btn = $('markup-btn-' + v);
+        if (!btn) return;
+        const active = Number(v) === state.markup;
+        btn.className = 'flex-1 py-1 rounded-lg text-xs font-bold transition-all ' + (active ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white');
+      });
+      renderFlights();
+      buildReplyText();
+      generateChannelPost();
+    }
+
+    function setCustomMarkup(value) {
+      state.markup = Math.max(0, Math.min(500, Number(value) || 0));
+      ['15', '20'].forEach(v => {
+        const btn = $('markup-btn-' + v);
+        if (!btn) return;
+        const active = Number(v) === state.markup;
+        btn.className = 'flex-1 py-1 rounded-lg text-xs font-bold transition-all ' + (active ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white');
+      });
+      renderFlights();
+      buildReplyText();
+      generateChannelPost();
+    }
+
+    function toggleStrictWhitelist() {
+      state.strictWhitelist = !state.strictWhitelist;
+      const btn = $('strict-lock-btn');
+      const icon = $('strict-lock-icon');
+      if (state.strictWhitelist) {
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-emerald-950/80 border-emerald-500/50 text-emerald-300 hover:bg-emerald-900/80';
+        if (icon) icon.setAttribute('class', 'w-3.5 h-3.5 text-emerald-400');
+        toast('Qat\'iy rejim: faqat tasdiqlangan hamkorlar ko\'rinadi', 'info');
+      } else {
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-amber-950/80 border-amber-500/50 text-amber-300 hover:bg-amber-900/80';
+        if (icon) icon.setAttribute('class', 'w-3.5 h-3.5 text-amber-400');
+        toast('Ochiq rejim: tasdiqlanmagan hamkorlar ham ko\'rinadi', 'warn');
+      }
+      refreshPartnerSelects();
+      renderFlights();
+    }
+
+    function deleteFlight(id) {
+      state.flights = state.flights.filter(f => f.id !== id);
+      if (state.selectedFlightId === id) {
+        state.selectedFlightId = null;
+        $('client-reply-textarea').value = '';
+        $('copy-partner-btn').disabled = true;
+      }
+      saveFlights();
+      renderFlights();
+      toast('Reys o\'chirildi', 'info');
+    }
+
+    // ==================== SO'ROVNI TAHLIL QILISH ====================
+    function normalizeCity(word) {
+      const w = String(word || '').toLowerCase().trim();
+      for (const code in CITY_ALIASES) {
+        if (CITY_ALIASES[code].some(a => a === w || w.indexOf(a) === 0)) return code;
+      }
+      if (/^[A-Z]{3}$/.test(String(word || '').toUpperCase())) return String(word).toUpperCase();
+      return null;
+    }
+
+    function analyzeClientText(value) {
+      const text = String(value || '');
+      state.query = text.trim();
+
+      const found = { route: null, date: null, pax: null };
+
+      // Shaharlar
+      const words = text.toLowerCase().replace(/[.,!?;:]/g, ' ').split(/\s+/).filter(Boolean);
+      const cities = [];
+      words.forEach(w => {
+        const code = normalizeCity(w);
+        if (code && cities.indexOf(code) < 0) cities.push(code);
+      });
+      if (cities.length >= 2) found.route = cities[0] + '-' + cities[1];
+      else if (cities.length === 1) found.route = cities[0];
+
+      // Sana: 12.12 / 12 dekabr
+      const dateNum = text.match(/\b(\d{1,2})[.\/-](\d{1,2})(?:[.\/-](\d{2,4}))?\b/);
+      if (dateNum) {
+        found.date = ('0' + dateNum[2]).slice(-2) + '.' + ('0' + dateNum[1]).slice(-2);
+      } else {
+        for (let i = 0; i < UZ_MONTHS.length; i++) {
+          const month = UZ_MONTHS[i];
+          const re = new RegExp('(\\d{1,2})\\s*[- ]?\\s*' + month, 'i');
+          const m = text.match(re);
+          if (m) { found.date = ('0' + (i + 1)).slice(-2) + '.' + ('0' + m[1]).slice(-2); break; }
+        }
+      }
+
+      // Yo'lovchilar
+      const paxMatch = text.match(/(\d{1,2})\s*(?:kishi|киши|пассажир|pax|odam|человек)/i);
+      if (paxMatch) found.pax = Math.min(50, Math.max(1, +paxMatch[1]));
+
+      if (found.route) {
+        const knownRoutes = ['TAS-MED', 'TAS-JED', 'MED-TAS', 'JED-TAS', 'MED-NMA', 'NMA-MED'];
+        if (knownRoutes.indexOf(found.route) >= 0) setRouteFilter(found.route);
+        else { state.route = 'ALL'; document.querySelectorAll('.route-pill').forEach(b => { b.className = 'route-pill px-3 py-1.5 rounded-xl text-xs font-bold transition-all ' + (b.getAttribute('data-route') === 'ALL' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'); }); }
+      }
+      if (found.date) { state.dateFilter = found.date; $('filter-date').value = found.date; }
+      if (found.pax) { state.passengers = found.pax; $('passenger-count').value = found.pax; }
+
+      renderFlights();
+
+      const status = $('ai-parse-status');
+      const statusText = $('ai-parse-status-text');
+      if (status && statusText && text.trim()) {
+        const parts = [];
+        if (found.route) parts.push('Yo\'nalish: ' + routeLabel(found.route));
+        if (found.date) parts.push('Sana: ' + found.date);
+        if (found.pax) parts.push('Yo\'lovchi: ' + found.pax + ' kishi');
+        statusText.textContent = parts.length
+          ? '✅ Aniqlandi → ' + parts.join(' • ')
+          : 'ℹ️ Matndan aniq ma\'lumot topilmadi, lekin qidiruv matn bo\'yicha ishlaydi';
+        status.classList.remove('hidden');
+      }
+    }
+
+    function handleScreenshotUpload(event) {
+      const file = event && event.target && event.target.files ? event.target.files[0] : null;
+      if (!file) return;
+      readScreenshot(file);
+      event.target.value = '';
+    }
+
+    function readScreenshot(file) {
+      if (!file.type || file.type.indexOf('image/') !== 0) {
+        toast('Faqat rasm fayllarini yuklash mumkin', 'error');
+        return;
+      }
+      const key = state.geminiKey || (localStorage.getItem('umra_gemini_key') || '');
+      if (!key) {
+        toast('Skrinshot OCR uchun Sozlamalarda Gemini API kalitini kiriting', 'warn');
+        switchTab('settings');
+        return;
+      }
+      toast('Skrinshot o\'qilmoqda...', 'info');
+      const reader = new FileReader();
+      reader.onload = async function () {
+        try {
+          const base64 = String(reader.result).split(',')[1];
+          const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(key), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: 'Bu skrinshotdagi mijoz so\'rovini aynan matn ko\'rinishida qaytar (faqat matn, izohsiz). Agar reys jadvali bo\'lsa, har bir reysni alohida qatorda yoz.' },
+                  { inline_data: { mime_type: file.type, data: base64 } }
+                ]
+              }]
+            })
+          });
+          if (!res.ok) throw new Error('API ' + res.status);
+          const data = await res.json();
+          const text = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts || [])
+            .map(p => p.text || '').join('\n').trim();
+          if (!text) throw new Error('Bo\'sh javob');
+          $('client-request-input').value = text;
+          analyzeClientText(text);
+          toast('Skrinshot o\'qildi ✔', 'success');
+        } catch (err) {
+          toast('Skrinshotni o\'qishda xatolik: ' + err.message, 'error');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ==================== MIJOZGA JAVOB ====================
+    function selectFlight(id) {
+      state.selectedFlightId = id;
+      const flight = state.flights.find(f => f.id === id);
+      if (!flight) return;
+      buildReplyText();
+      renderFlights();
+      $('client-reply-textarea').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toast('Reys tanlandi — javob matni tayyor', 'success');
+    }
+
+    function setReplyLang(lang) {
+      state.replyLang = lang;
+      ['uz_lat', 'uz_cyr', 'ru'].forEach(l => {
+        const btn = $('lang-btn-' + l);
+        if (!btn) return;
+        btn.className = 'reply-lang-btn py-1.5 rounded-lg text-xs font-bold transition-all ' + (l === lang ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white');
+      });
+      buildReplyText();
+    }
+
+    function updateSelectedFlightMeta() {
+      const meta = $('selected-flight-meta');
+      const btn = $('copy-partner-btn');
+      const flight = state.flights.find(f => f.id === state.selectedFlightId);
+      if (!flight) {
+        if (meta) {
+          meta.className = 'mb-2.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800/90 text-xs text-slate-400';
+          meta.textContent = 'Chap tomondan reysni tanlang ("Javob tayyorlash" tugmasini bosing).';
+        }
+        if (btn) btn.disabled = true;
+        return;
+      }
+      if (meta) {
+        meta.className = 'mb-2.5 p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-xs text-emerald-200';
+        meta.innerHTML = '<strong>' + escapeHtml(routeLabel(flight.route)) + '</strong> • ' + formatDate(flight.date) +
+          ' • ' + escapeHtml(flight.carrier) + ' • $' + getSellingPrice(flight) + '/kishi';
+      }
+      if (btn) btn.disabled = false;
+    }
+
+    function buildReplyText() {
+      const textarea = $('client-reply-textarea');
+      if (!textarea) return;
+      const flight = state.flights.find(f => f.id === state.selectedFlightId);
+      updateSelectedFlightMeta();
+      if (!flight) { textarea.value = ''; return; }
+
+      const price = getSellingPrice(flight);
+      const total = price * state.passengers;
+      const route = routeLabel(flight.route);
+      const seatsLine = flight.seatsKnown && flight.seats > 0
+        ? (state.replyLang === 'ru' ? '💺 Свободных мест: ' + flight.seats : '💺 Bo\'sh joylar: ' + flight.seats + ' ta')
+        : null;
+
+      let text = '';
+      if (state.replyLang === 'ru') {
+        text = [
+          'Ассаламу алейкум! 🙏',
+          '',
+          '✈️ ' + route,
+          '📅 Дата: ' + formatDateLong(flight.date),
+          '🕓 Вылет: ' + flight.dep + ' — Прилёт: ' + flight.arr,
+          flight.carrier && flight.carrier !== '—' ? '🛫 Рейс: ' + flight.carrier : '',
+          seatsLine,
+          '🧳 Багаж: ' + flight.baggage,
+          '',
+          '💰 Цена: $' + price + ' за человека',
+          '👥 Итого за ' + state.passengers + ' чел.: $' + total,
+          '',
+          'Для бронирования отправьте паспортные данные. Места быстро заканчиваются!'
+        ].filter(l => l !== null && l !== undefined).join('\n');
+      } else if (state.replyLang === 'uz_cyr') {
+        text = [
+          'Ассалому алайкум! 🙏',
+          '',
+          '✈️ ' + route,
+          '📅 Сана: ' + formatDateLong(flight.date),
+          '🕓 Учиш: ' + flight.dep + ' — Етиб бориш: ' + flight.arr,
+          flight.carrier && flight.carrier !== '—' ? '🛫 Рейс: ' + flight.carrier : '',
+          seatsLine,
+          '🧳 Багаж: ' + flight.baggage,
+          '',
+          '💰 Нарх: $' + price + ' (1 киши учун)',
+          '👥 ' + state.passengers + ' киши учун жами: $' + total,
+          '',
+          'Банд қилиш учун паспорт маълумотларини юборинг. Жойлар тез тугаб қолмоқда!'
+        ].filter(l => l !== null && l !== undefined).join('\n');
+      } else {
+        text = [
+          'Assalomu alaykum! 🙏',
+          '',
+          '✈️ ' + route,
+          '📅 Sana: ' + formatDateLong(flight.date),
+          '🕓 Uchish: ' + flight.dep + ' — Yetib borish: ' + flight.arr,
+          flight.carrier && flight.carrier !== '—' ? '🛫 Reys: ' + flight.carrier : '',
+          seatsLine,
+          '🧳 Bagaj: ' + flight.baggage,
+          '',
+          '💰 Narx: 1 kishi uchun $' + price,
+          '👥 ' + state.passengers + ' kishi uchun jami: $' + total,
+          '',
+          'Band qilish uchun pasport ma\'lumotlarini yuboring. Joylar tez tugab qolmoqda!'
+        ].filter(l => l !== null && l !== undefined).join('\n');
+      }
+
+      textarea.value = text;
+    }
+
+    function copyClientReply() {
+      const textarea = $('client-reply-textarea');
+      if (!state.selectedFlightId) {
+        toast('Avval chap tomondan reysni tanlang', 'warn');
+        return;
+      }
+      if (!textarea.value.trim()) buildReplyText();
+      copyText(textarea.value, 'Mijozga javob nusxalandi ✔');
+    }
+
+    function copyPartnerBookingRequest() {
+      const flight = state.flights.find(f => f.id === state.selectedFlightId);
+      if (!flight) { toast('Avval reysni tanlang', 'warn'); return; }
+      const text = [
+        'Assalomu alaykum, ' + flight.partner + '!',
+        '',
+        'Joy so\'ramoqchiman:',
+        '✈️ ' + routeLabel(flight.route) + ' — ' + formatDate(flight.date),
+        '🛫 Reys: ' + flight.carrier + ' (' + flight.dep + ' → ' + flight.arr + ')',
+        '👥 Kerakli joy: ' + state.passengers + ' ta',
+        flight.seatsKnown ? '💺 Sizda ko\'rsatilgan: ' + flight.seats + ' joy' : null,
+        '',
+        'Iltimos, joy bor-yo\'qligini tasdiqlang. Rahmat!'
+      ].filter(l => l !== null && l !== undefined).join('\n');
+      copyText(text, 'Hamkorga so\'rov nusxalandi ✔');
+    }
+
+    // ==================== KANAL POSTI ====================
+    function generateChannelPost() {
+      const out = $('channel-post-output');
+      if (!out) return;
+      const showSeats = $('channel-show-seats') ? $('channel-show-seats').checked : true;
+
+      let list = state.flights.slice().sort((a, b) => (a.date + (a.dep || '')).localeCompare(b.date + (b.dep || '')));
+      if (state.strictWhitelist) list = list.filter(f => isVerifiedPartner(f.partner));
+
+      if (!list.length) {
+        out.value = 'Hozircha aktual reyslar yo\'q. "Aktual Baza Yuklash" bo\'limidan bazani to\'ldiring.';
+        return;
+      }
+
+      const grouped = {};
+      list.forEach(f => {
+        if (!grouped[f.date]) grouped[f.date] = [];
+        grouped[f.date].push(f);
+      });
+
+      const lines = ['✈️ UMRA AVIA — AKTUAL REYSLAR', ''];
+
+      Object.keys(grouped).sort().forEach(date => {
+        lines.push('📅 ' + formatDateLong(date));
+        grouped[date].forEach(f => {
+          const parts = ['• ' + routeLabel(f.route) + ' | ' + f.carrier];
+          if (f.dep) parts.push(f.dep + (f.arr ? ' → ' + f.arr : ''));
+          parts.push('$' + getSellingPrice(f));
+          if (showSeats && f.seatsKnown && f.seats > 0) parts.push(f.seats + ' joy');
+          if (f.baggage) parts.push(f.baggage);
+          lines.push(parts.join(' | '));
+        });
+        lines.push('');
+      });
+
+      lines.push('──────────────────');
+      lines.push('📞 ' + state.agency.phones);
+      lines.push('💬 ' + state.agency.tg);
+      lines.push('🏢 ' + state.agency.name);
+
+      out.value = lines.join('\n');
+    }
+
+    function copyChannelPost() {
+      generateChannelPost();
+      copyText($('channel-post-output').value, 'Kanal posti nusxalandi ✔');
+    }
+
+    // ==================== BAZA YUKLASH ====================
+    function loadSampleDatabase() {
+      const textarea = $('raw-flights-textarea');
+      textarea.value = [
+        'FARRUX PAXLAVON',
+        '03DEC C6-332 MED-TAS 17:30 - 00:10 280$ 20HK',
+        '09.12.26 JED 11:40 TAS 19:40 HY338 Kassa 270 (12 joy)',
+        '',
+        'ABDULLOKH JALOL',
+        '12.12 TAS-MED 08:20-11:45 9S-501 265$ 15HK 23kg+8kg',
+        '14.12 TAS-JED 11:40-19:40 HY338 Kassa 275 (8 joy)',
+        '',
+        'SAID TRAVEL',
+        '15.12 MED-NMA 14:15-22:35 C6-712 290$ 20kg+7kg (5 joy)'
+      ].join('\n');
+      toast('Namuna matn yuklandi — endi "Qo\'shish" yoki "Yangi baza" tugmasini bosing', 'info');
+    }
+
+    function processUpload(mode) {
+      const textarea = $('raw-flights-textarea');
+      const raw = textarea ? textarea.value : '';
+      if (!raw.trim()) {
+        toast('Avval hamkorlar matnini yopishtiring', 'warn');
+        return;
+      }
+
+      const fallback = $('upload-fallback-partner') ? $('upload-fallback-partner').value : 'AUTO';
+      const defaultBaggage = $('upload-default-baggage') ? $('upload-default-baggage').value.trim() : '20kg + 7kg';
+
+      const parsed = parseFlightsText(raw, fallback, defaultBaggage);
+
+      if (!parsed.flights.length) {
+        toast('Matndan biror reys ajratib olinmadi. Formatni tekshiring.', 'error');
+        return;
+      }
+
+      // Yangi topilgan hamkorlarni whitelistga qo'shish
+      parsed.unknownPartners.forEach(name => {
+        if (!isVerifiedPartner(name)) state.partners.push(name);
+      });
+      parsed.flights.forEach(f => { f.verified = isVerifiedPartner(f.partner); });
+
+      if (mode === 'replace') {
+        state.flights = parsed.flights;
+      } else {
+        state.flights = state.flights.concat(parsed.flights);
+      }
+
+      state.selectedFlightId = null;
+      saveFlights();
+      savePartners();
+      refreshPartnerSelects();
+      renderFlights();
+      generateChannelPost();
+
+      let message = (mode === 'replace' ? 'Yangi baza: ' : 'Qo\'shildi: ') + parsed.flights.length + ' reys';
+      if (parsed.skipped) message += ' • ' + parsed.skipped + ' qator tushunilmadi';
+      toast(message, 'success');
+      if (parsed.skipped) toast(parsed.skipped + ' qator formati tanilmadi va o\'tkazib yuborildi', 'warn');
+
+      textarea.value = '';
+      switchTab('search');
+    }
+
+    function clearDatabaseConfirm() {
+      if (!state.flights.length) { toast('Baza allaqachon bo\'sh', 'info'); return; }
+      if (!confirm('Bazadagi barcha reyslar o\'chirilsinmi? Bu amalni qaytarib bo\'lmaydi.')) return;
+      state.flights = [];
+      state.selectedFlightId = null;
+      saveFlights();
+      renderFlights();
+      generateChannelPost();
+      $('client-reply-textarea').value = '';
+      toast('Baza tozalandi', 'info');
+    }
+
+    // ==================== SOZLAMALAR ====================
+    function syncAgencyInputs() {
+      if ($('setting-agency-name')) $('setting-agency-name').value = state.agency.name;
+      if ($('setting-agency-phones')) $('setting-agency-phones').value = state.agency.phones;
+      if ($('setting-agency-tg')) $('setting-agency-tg').value = state.agency.tg;
+      if ($('setting-gemini-key')) $('setting-gemini-key').value = state.geminiKey || localStorage.getItem('umra_gemini_key') || '';
+    }
+
+    function saveAgencySettings() {
+      state.agency.name = $('setting-agency-name').value.trim() || 'UMRA AVIA';
+      state.agency.phones = $('setting-agency-phones').value.trim();
+      state.agency.tg = $('setting-agency-tg').value.trim();
+      const key = $('setting-gemini-key').value.trim();
+      state.geminiKey = key;
+      try { localStorage.setItem('umra_gemini_key', key); } catch (e) { /* ignore */ }
+      saveAgency();
+      generateChannelPost();
+    }
+
+    function addPartner() {
+      const input = $('new-partner-input');
+      const name = normalizeName(input.value);
+      if (!name) { toast('Hamkor nomini kiriting', 'warn'); return; }
+      if (state.partners.some(p => normalizeName(p) === name)) { toast('Bu hamkor allaqachon ro\'yxatda', 'warn'); return; }
+      state.partners.push(name);
+      input.value = '';
+      savePartners();
+      refreshPartnerSelects();
+      renderFlights();
+      toast('Hamkor qo\'shildi: ' + name, 'success');
+    }
+
+    function removePartner(index) {
+      const name = state.partners[index];
+      if (!name) return;
+      if (!confirm('"' + name + '" whitelistdan o\'chirilsinmi?')) return;
+      state.partners.splice(index, 1);
+      savePartners();
+      refreshPartnerSelects();
+      renderFlights();
+      toast('Hamkor o\'chirildi', 'info');
+    }
+
+    function resetDefaultPartners() {
+      state.partners = DEFAULT_PARTNERS.slice();
+      savePartners();
+      refreshPartnerSelects();
+      renderFlights();
+      toast('Standart 6 hamkor tiklandi', 'success');
+    }
+
+    // ==================== INIT ====================
+    function initApp() {
+      loadStorage();
+      refreshPartnerSelects();
+      syncAgencyInputs();
+
+      // Filter event listenerlar (inline atributlar bilan ham ishlaydi)
+      ['filter-search', 'filter-date'].forEach(id => {
+        const el = $(id);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          if (id === 'filter-search') state.query = el.value;
+          if (id === 'filter-date') state.dateFilter = el.value;
+          renderFlights();
+        });
+      });
+
+      if ($('filter-partner')) {
+        $('filter-partner').addEventListener('change', () => {
+          state.partnerFilter = $('filter-partner').value;
+          renderFlights();
+        });
+      }
+
+      if ($('passenger-count')) {
+        $('passenger-count').addEventListener('change', () => {
+          let v = parseInt($('passenger-count').value, 10);
+          if (isNaN(v) || v < 1) v = 1;
+          if (v > 50) v = 50;
+          $('passenger-count').value = v;
+          state.passengers = v;
+          renderFlights();
+          buildReplyText();
+        });
+      }
+
+      if ($('sort-by')) {
+        $('sort-by').addEventListener('change', () => {
+          state.sortBy = $('sort-by').value;
+          renderFlights();
+        });
+      }
+
+      // Skrinshotni Ctrl+V bilan yopishtirish
+      document.addEventListener('paste', event => {
+        const items = event.clipboardData ? Array.from(event.clipboardData.items || []) : [];
+        const imageItem = items.find(i => i.type && i.type.indexOf('image/') === 0);
+        if (imageItem) {
+          const file = imageItem.getAsFile();
+          if (file) {
+            event.preventDefault();
+            readScreenshot(file);
+          }
+        }
+      });
+
+      setMarkup(state.markup);
+      refreshPartnerSelects();
+      renderFlights();
+      generateChannelPost();
+    }
+
+    // Har qanday JS xatosini foydalanuvchiga ko'rsatamiz (tugmalar "jim" qolmasin)
+    window.addEventListener('error', function (event) {
+      console.error(event.error || event.message);
+      toast('Xatolik: ' + (event.message || 'noma\'lum'), 'error');
+    });
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
