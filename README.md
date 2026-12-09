@@ -17,16 +17,17 @@ Asosiy ish oqimi: Telegramdagi kassa e'lonini **butunlay nusxalab**, sahifadagi 
 - "Bugun" va "O'tdi" belgilari; yaqin reyslar ro'yxat boshida turadi
 - `📋 Matn` — reysni yana Telegram formatida nusxalash
 - "Faqat reyslar" tezkor filtri, qidiruv (`JED`, `7Q1710`, sana bo'yicha)
+- Yo'nalish filtri: `JED → FEG`, `MED → FEG` kabi variantlar reyslardan avtomatik yig'iladi
 
 ### Ombor
-- Yangi tovar qo'shish (nom, kategoriya, miqdor, narx)
-- Formani tekshirish (bo'sh nom, manfiy miqdor yoki narx)
+- Yangi bilet qo'shish (bilet nomi, bilet turi, biletlar soni, narx)
+- Formani tekshirish (bo'sh bilet nomi, manfiy miqdor yoki narx)
 - Miqdorni `−` / `+` tugmalari bilan kamaytirish yoki ko'paytirish
 - Tovarni "Mavjud" / "Tugagan" deb belgilash
 - Sevimlilar ro'yxati (★ toggle)
-- Nom yoki kategoriya bo'yicha qidiruv
-- Kategoriya, sevimlilar va "mavjudlar" filtrlari
-- Saralash: yangi qo'shilganlar, nom, miqdor, narx
+- Bilet raqami, reys va yo'nalish bo'yicha qidiruv (`7Q1710`, `JED`, `11.12.26`)
+- Yo'nalish, sevimlilar va "mavjudlar" filtrlari
+- Saralash: yangi qo'shilganlar, nom, o'rinlar, narx
 - Real vaqt statistikasi: jami yozuv, aktual reyslar, sevimlilar, jami o'rin va ombor qiymati (`$`)
 - Bitta tovarni yoki butun omborni o'chirish (tasdiqlash oynasi bilan)
 - LocalStorage orqali avtomatik saqlash
