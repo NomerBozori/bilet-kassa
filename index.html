@@ -2,7 +2,10 @@
 <html lang="uz" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#020617" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="description" content="Umra Avia B2B — Ombor boshqaruvi: tovarlar, miqdor, narx, sevimlilar va ombor qiymatini real vaqtda kuzatish." />
   <title>Umra Avia B2B — Ombor Boshqaruvi</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -55,16 +58,164 @@
     ::-webkit-scrollbar-thumb:hover {
       background: rgba(148, 163, 184, 0.5);
     }
+
+    /* =====================================================================
+       TELEFON DISPLAYI (≤1023px) — PC ko'rinishi (≥1024px) o'zgarmaydi.
+       Barcha qoidalar faqat telefonda ishlaydi: tartib, katta tugmalar,
+       iOS kattalashuvini oldini olish, toast/modal joylashuvi.
+       ===================================================================== */
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    body {
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, select, input, textarea {
+      touch-action: manipulation;
+    }
+
+    @media (max-width: 1023px) {
+      /* --- Gorizontal surilish (scroll) bo'lmasin --- */
+      html, body {
+        overflow-x: clip;
+        max-width: 100%;
+      }
+
+      /* --- Tartib: avval yopishtirish, keyin reyslar, keyin forma --- */
+      #workspace {
+        display: flex;
+        flex-direction: column;
+      }
+      #workspace-aside {
+        display: contents;
+      }
+      #workspace-aside > * + * {
+        margin-top: 0;
+      }
+      #paste-panel { order: 1; }
+      #inventory-section { order: 2; }
+      #item-form { order: 3; }
+      #autosave-note { order: 4; }
+
+      /* --- Katta bosiladigan maydonlar (kamida 44px) --- */
+      button {
+        min-height: 44px;
+      }
+      button[data-action="favorite"],
+      button[data-action="delete"] {
+        width: 44px !important;
+        height: 44px !important;
+      }
+      button[data-action="dec"],
+      button[data-action="inc"] {
+        min-width: 44px;
+        min-height: 44px;
+      }
+      #flights-filter, #favorites-filter, #stock-filter, #reset-filters {
+        min-height: 44px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+      }
+
+      /* --- Inputlar: 16px dan kichik bo'lmasin (iOS zoom oldini oladi) --- */
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+      input, select {
+        min-height: 44px;
+      }
+
+      /* --- Xabarlar (toast) ekran chetidan chiqmasin --- */
+      #toast-container > div {
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 639px) {
+      /* --- Header: ixcham, "yangilangan" vaqti telefonda yashirinadi --- */
+      header.sticky {
+        padding-left: env(safe-area-inset-left, 0px);
+        padding-right: env(safe-area-inset-right, 0px);
+      }
+      #header-inner {
+        gap: 8px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+      }
+      #header-inner .header-updated,
+      #header-inner .header-sep {
+        display: none;
+      }
+
+      /* --- Filtrlar: qidiruv to'liq, kategoriya + saralash yonma-yon --- */
+      #filter-controls {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      #filter-controls > div:first-child {
+        flex: 1 1 100%;
+      }
+      #filter-controls > div:nth-child(2),
+      #filter-controls > div:nth-child(3) {
+        flex: 1 1 40%;
+      }
+
+      /* --- Filtr tugmalari: bitta qatorda gorizontal suriladi --- */
+      #filter-pills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+      }
+      #filter-pills > button {
+        flex-shrink: 0;
+      }
+
+      /* --- Yopishtirish maydoni telefonda pastroq --- */
+      #paste-input {
+        min-height: 110px;
+      }
+
+      /* --- Mayda yozuvlar telefonda biroz kattaroq (o'qish oson) --- */
+      #items-grid [class~="text-[10px]"] {
+        font-size: 11px;
+      }
+
+      /* --- Footer iPhone pastki chizig'idan tepada turadi --- */
+      footer {
+        padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+      }
+
+      /* --- Toast: pastda, to'liq kenglikda, xavfsiz hududdan yuqorida --- */
+      #toast-container {
+        left: 1rem;
+        right: 1rem;
+        bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+      }
+
+      /* --- Modal: telefonda pastdan chiqadigan (bottom-sheet) ko'rinish --- */
+      #confirm-modal {
+        align-items: flex-end;
+        padding: 0;
+      }
+      #confirm-modal > div {
+        width: 100%;
+        max-width: 100%;
+        border-radius: 16px 16px 0 0;
+        padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      }
+    }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
 
   <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:bottom-5 sm:right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Top Navigation & Status Bar -->
   <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 shadow-lg">
-    <div class="max-w-[1500px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <div id="header-inner" class="max-w-[1500px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <!-- Brand Identity -->
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-md shadow-emerald-950/50 border border-emerald-400/30 shrink-0">
@@ -81,8 +232,8 @@
           </div>
           <p class="text-xs text-slate-400 flex flex-wrap items-center gap-2">
             <span>Aktual reyslar: <strong id="header-count" class="text-emerald-400 tabular-nums">0</strong> ta</span>
-            <span class="text-slate-600">•</span>
-            <span id="last-updated" class="text-slate-400">Yuklanmagan</span>
+            <span class="text-slate-600 header-sep">•</span>
+            <span id="last-updated" class="text-slate-400 header-updated">Yuklanmagan</span>
           </p>
         </div>
       </div>
@@ -147,10 +298,10 @@
     </section>
 
     <!-- Workspace: form + inventory -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <div id="workspace" class="flex flex-col lg:grid lg:grid-cols-12 gap-4 items-stretch lg:items-start">
 
       <!-- LEFT: Add Item Form -->
-      <aside class="lg:col-span-4 space-y-4 lg:sticky lg:top-20">
+      <aside id="workspace-aside" class="lg:col-span-4 space-y-4 lg:sticky lg:top-20">
         <!-- Telegram matnidan aktual reyslarni yopishtirish -->
         <section id="paste-panel" class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 sm:p-5 shadow-xl shadow-emerald-950/20 space-y-3">
           <div class="flex items-start justify-between gap-2">
@@ -264,18 +415,18 @@
           </button>
         </form>
 
-        <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-3.5 text-[11px] text-slate-400 leading-relaxed">
+        <div id="autosave-note" class="bg-slate-900/60 border border-slate-800 rounded-2xl p-3.5 text-[11px] text-slate-400 leading-relaxed">
           <p class="font-bold text-slate-300 mb-1">💾 Avtomatik saqlash</p>
           Barcha tovarlar brauzeringiz xotirasida (LocalStorage) saqlanadi — sahifani yangilaganingizda ham ro'yxat yo'qolmaydi.
         </div>
       </aside>
 
       <!-- RIGHT: Filters + Items -->
-      <section class="lg:col-span-8 space-y-3">
+      <section id="inventory-section" class="lg:col-span-8 space-y-3">
 
         <!-- Filter Bar -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow-sm space-y-3">
-          <div class="flex flex-col sm:flex-row sm:items-end gap-2.5">
+          <div id="filter-controls" class="flex flex-col sm:flex-row sm:items-end gap-2.5">
             <div class="flex-1 min-w-0">
               <label for="search-input" class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Qidiruv</label>
               <div class="relative">
@@ -320,7 +471,7 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80">
+          <div id="filter-pills" class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80">
             <button id="flights-filter" type="button" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-slate-950 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700">
               <span>✈️</span>
               <span>Faqat reyslar</span>
@@ -449,7 +600,7 @@
         warn: 'bg-amber-600/95 border-amber-400/50'
       };
       const el = document.createElement('div');
-      el.className = 'pointer-events-auto px-4 py-2.5 rounded-xl border text-sm font-semibold text-white shadow-xl backdrop-blur transition-all duration-300 opacity-0 translate-y-2 whitespace-pre-line max-w-xs sm:max-w-sm ' + (styles[type] || styles.info);
+      el.className = 'pointer-events-auto px-4 py-2.5 rounded-xl border text-sm font-semibold text-white shadow-xl backdrop-blur transition-all duration-300 opacity-0 translate-y-2 whitespace-pre-line max-w-full sm:max-w-sm ' + (styles[type] || styles.info);
       container.appendChild(el);
       el.textContent = message;
       const raf = window.requestAnimationFrame || function (cb) { return setTimeout(cb, 16); };
