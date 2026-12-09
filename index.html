@@ -172,7 +172,7 @@
             id="paste-input"
             rows="6"
             spellcheck="false"
-            placeholder="🔴 🟠🟠🟠🔴&#10;&#10;KASSA 330 👇👇👇&#10;&#10;11.12.26 JED 21:45 FEG 05:40 7Q1710&#10;&#10;KASSA 300 👇👇👇&#10;&#10;13.12.26 MED 18:40 FEG 02:30 C63028"
+            placeholder="FARRUX PAXLAVON (Admin)&#10;&#10;🔴 🟠🟠🟠🔴🟠🔴🔴&#10;&#10;KASSA 330 👇👇👇&#10;&#10;11.12.26 JED 21:45 FEG 05:40 7Q1710&#10;&#10;KASSA 300 👇👇👇&#10;&#10;13.12.26 MED 18:40 FEG 02:30 C63028"
             class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 outline-none font-mono leading-relaxed resize-y"
           ></textarea>
 
@@ -630,11 +630,25 @@
       const skipped = [];
       const lines = String(text || '').split(/\r?\n/);
       let pendingKassa = '';
+      let owner = '';
+
+      // Egasi (sarlavhadagi "FARRUX PAXLAVON (Admin)" kabi) aniqlash:
+      // birinchi haqiqiy matn qatori — lekin KASSA/reys/emoji qatorlari emas.
+      for (let i = 0; i < lines.length; i += 1) {
+        const line = cleanLine(lines[i]);
+        if (!line) continue;
+        if (/kassa/i.test(line)) break;
+        if (pickFlightNo(line) || pickDate(line)) break;
+        if (!/[A-Za-zÀ-ÿЀ-ӿ]/.test(line)) continue; // faqat emoji/belgilar
+        owner = line;
+        break;
+      }
 
       for (let i = 0; i < lines.length; i += 1) {
         const rawLine = lines[i];
         const line = cleanLine(rawLine);
         if (!line) continue;
+        if (owner && line === owner) continue; // egasini skipped ga qo'shmaymiz
 
         // "KASSA 330 👇👇👇" — keyingi reysga tegishli kassa va dona soni
         const kassaMatch = line.match(/kassa\D{0,8}?(\d{1,6})/i) || line.match(/^(\d{1,6})\s*kassa/i);
@@ -660,6 +674,7 @@
         const cleanliness = (date ? 1 : 0) + (depTime ? 1 : 0) + (airports.length ? 1 : 0) + (flightNo ? 1 : 0);
         const row = {
           source: line,
+          owner: owner,
           kassa: pendingKassa,
           day: date ? date.dd : 0,
           month: date ? date.mm : 0,
@@ -682,6 +697,7 @@
       return {
         rows: rows,
         skipped: skipped,
+        owner: owner,
         missingKassa: rows.filter((row) => !row.kassa).length
       };
     }
@@ -819,6 +835,10 @@
       return '' +
         '<article class="bg-slate-900 border rounded-2xl p-3.5 flex flex-col gap-2.5 transition-all ' +
           (isPast ? 'border-slate-800 opacity-70' : 'border-emerald-500/25 hover:border-emerald-500/50') + '">' +
+          (item.owner ? '<div class="flex items-center gap-1.5 text-[10px] font-bold text-slate-400 -mt-0.5">' +
+            '<span aria-hidden="true">👤</span>' +
+            '<span class="truncate">' + escapeHtml(item.owner) + '</span>' +
+          '</div>' : '') +
           '<div class="flex items-start justify-between gap-2">' +
             '<div class="min-w-0">' +
               '<div class="flex flex-wrap items-center gap-1.5">' +
@@ -1140,6 +1160,8 @@
               (duplicates ? ' · <span class="text-amber-300">' + duplicates + ' dublikat</span>' : '') +
             '</p>' +
           '</div>' +
+          (parsed.owner ? '<p class="text-[11px] font-bold text-slate-300 flex items-center gap-1.5">' +
+            '<span aria-hidden="true">👤</span>' + escapeHtml(parsed.owner) + '</p>' : '') +
           '<ul class="space-y-1 max-h-52 overflow-y-auto pr-1">' + rowsHtml + '</ul>' +
           (parsed.skipped.length
             ? '<p class="text-[10px] text-slate-500">E\'tiborsiz qoldirildi: ' + parsed.skipped.length + ' qator (sarlavha/emoji qatorlari).</p>'
@@ -1173,6 +1195,7 @@
         items.push({
           id: uid(),
           name: row.name,
+          owner: row.owner,
           category: FLIGHT_CATEGORY,
           quantity: row.kassa ? Number(row.kassa) : 0,
           price: 0,
