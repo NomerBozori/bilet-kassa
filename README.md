@@ -8,6 +8,7 @@ Asosiy ish oqimi: Telegramdagi kassa e'lonini **butunlay nusxalab**, sahifadagi 
 
 ### Aktual reyslar (kassa)
 - Telegram matnini yopishtirish — **nechta blok bo'lsa hammasi** avtomatik o'qiladi
+- Telegram e'lonidagi **egasi** (sarlavhadagi `FARRUX PAXLAVON (Admin)` kabi qator) ajratib olinadi va **kartochka tepasida** hamda import **preview** oynasida umumiy sarlavha sifatida ko'rsatiladi
 - Har bir blokdan ajratib olinadi: sana (`11.12.26`), uchish/qo'nish vaqti (`21:45 / 05:40`), aeroportlar (`JED → FEG`), reys raqami (`7Q1710`) va kassa soni (`KASSA 330`)
 - Qo'shishdan oldin **tekshirish (preview)**: nechta yangi, nechta dublikat ekani ko'rsatiladi
 - Dublikatlar (bir xil sana + vaqt + aeroport + reys) avtomatik qo'shilmaydi
@@ -49,9 +50,11 @@ Dizayn operator terminali palitrasi bilan bir xil:
 
 ## Telegram matnini qanday o'qiydi
 
-Quyidagi ko'rinishdagi matn to'liq qo'llab-quvvatlanadi (emoji va sarlavha qatorlari e'tiborsiz qoldiriladi):
+Quyidagi ko'rinishdagi matn to'liq qo'llab-quvvatlanadi (emoji va status qatorlari e'tiborsiz qoldiriladi, lekin egasi saqlanadi):
 
 ```
+FARRUX PAXLAVON (Admin)
+
 🔴 🟠🟠🟠🔴🟠🔴🔴
 
 🅰🅰🅰🅰🅰
@@ -64,6 +67,9 @@ KASSA 300 👇👇👇
 
 13.12.26 MED 18:40 FEG 02:30 C63028
 ```
+
+- Birinchi haqiqiy matn qatori (KASSA/reys/emoji qatorlari emas) **egasi** deb olinadi va har bir reysga `owner` sifatida biriktiriladi
+- Egasi kartochkaning yuqorisida (`👤 FARRUX PAXLAVON (Admin)`) va import preview-da sarlavha sifatida ko'rsatiladi
 
 - `KASSA <son>` qatori **keyingi** reysga tegishli bo'ladi
 - Sana `11.12.26`, `11.12.2026`, `2026-12-11` yoki `11 dekabr` ko'rinishida bo'lishi mumkin
