@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Umra Avia B2B — Operator Terminali</title>
+  <meta name="description" content="Umra Avia B2B — Ombor boshqaruvi: tovarlar, miqdor, narx, sevimlilar va ombor qiymatini real vaqtda kuzatish." />
+  <title>Umra Avia B2B — Ombor Boshqaruvi</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,7 +35,6 @@
     }
   </script>
   <style>
-    /* Custom scrollbar and tabular numeric precision */
     body {
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     }
@@ -64,572 +64,334 @@
 
   <!-- Top Navigation & Status Bar -->
   <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 shadow-lg">
-    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-[1500px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <!-- Brand Identity -->
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-md shadow-emerald-950/50 border border-emerald-400/30 shrink-0">
           <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
           </svg>
         </div>
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">UMRA AVIA <span class="text-emerald-400">B2B</span></h1>
             <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-              OPERATOR TERMINAL
+              OMBOR BOSHQARUVI
             </span>
           </div>
-          <p class="text-xs text-slate-400 flex items-center gap-2">
-            <span>Aktual baza: <strong id="header-flight-count" class="text-slate-200 tabular-nums">0</strong> reys</span>
-            <span>•</span>
-            <span id="header-last-updated" class="text-slate-400">Yuklanmagan</span>
+          <p class="text-xs text-slate-400 flex flex-wrap items-center gap-2">
+            <span>Aktual ombor: <strong id="header-count" class="text-slate-200 tabular-nums">0</strong> tovar</span>
+            <span class="text-slate-600">•</span>
+            <span id="last-updated" class="text-slate-400">Yuklanmagan</span>
           </p>
         </div>
       </div>
 
-      <!-- Navigation Tabs -->
-      <nav class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 overflow-x-auto max-w-full">
-        <button onclick="switchTab('search')" id="tab-btn-search" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap bg-emerald-600 text-white shadow">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
-          <span>Qidiruv & Sotuv</span>
-        </button>
-        <button onclick="switchTab('upload')" id="tab-btn-upload" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-white">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
-          <span>Aktual Baza Yuklash</span>
-        </button>
-        <button onclick="switchTab('channel')" id="tab-btn-channel" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-white">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/></svg>
-          <span>Kanalga Post</span>
-        </button>
-        <button onclick="switchTab('settings')" id="tab-btn-settings" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-white">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          <span>Hamkorlar & Sozlamalar</span>
-        </button>
-      </nav>
-
-      <!-- Strict Whitelist Lock Toggle -->
+      <!-- Live Inventory Value Pill -->
       <div class="flex items-center gap-2">
-        <button onclick="toggleStrictWhitelist()" id="strict-lock-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-emerald-950/80 border-emerald-500/50 text-emerald-300 hover:bg-emerald-900/80" title="Faqat tasdiqlangan hamkorlarni ko'rsatish">
-          <svg id="strict-lock-icon" class="w-3.5 h-3.5 text-emerald-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd"/></svg>
-          <span id="strict-lock-label">6 Hamkor: QULFLANGAN</span>
-        </button>
+        <div class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center gap-2">
+          <span class="text-sm">💰</span>
+          <div class="leading-tight">
+            <p class="text-[10px] uppercase font-bold tracking-wider text-slate-500">Ombor qiymati</p>
+            <p id="header-value" class="text-sm font-extrabold text-emerald-400 tabular-nums">$0.00</p>
+          </div>
+        </div>
       </div>
     </div>
   </header>
 
   <!-- MAIN CONTENT AREA -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-5">
+  <main class="flex-1 max-w-[1500px] w-full mx-auto px-3 sm:px-6 py-5 space-y-4">
 
-    <!-- ==================== TAB 1: SEARCH & SALES (QIDIRUV VA SOTUV) ==================== -->
-    <section id="view-search" class="space-y-4">
-      
-      <!-- Client Request Quick Analyzer (Text or Screenshot Paste) -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow-sm">
-        <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
-          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-400 shrink-0">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>Mijoz so'rovini tahlil qilish:</span>
+    <!-- Statistics Strip -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+      <article class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center text-base shrink-0">📦</div>
+        <div class="min-w-0">
+          <p class="text-[10px] uppercase font-bold tracking-wider text-slate-500">Jami tovar</p>
+          <strong id="stat-total" class="block text-lg font-extrabold text-white tabular-nums truncate">0</strong>
+        </div>
+      </article>
+
+      <article class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center text-base shrink-0">⭐</div>
+        <div class="min-w-0">
+          <p class="text-[10px] uppercase font-bold tracking-wider text-slate-500">Sevimlilar</p>
+          <strong id="stat-fav" class="block text-lg font-extrabold text-amber-300 tabular-nums truncate">0</strong>
+        </div>
+      </article>
+
+      <article class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center text-base shrink-0">🏷️</div>
+        <div class="min-w-0">
+          <p class="text-[10px] uppercase font-bold tracking-wider text-slate-500">Kategoriya</p>
+          <strong id="stat-cats" class="block text-lg font-extrabold text-white tabular-nums truncate">0</strong>
+        </div>
+      </article>
+
+      <article class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center text-base shrink-0">📊</div>
+        <div class="min-w-0">
+          <p class="text-[10px] uppercase font-bold tracking-wider text-slate-500">Jami dona</p>
+          <strong id="stat-stock" class="block text-lg font-extrabold text-white tabular-nums truncate">0</strong>
+        </div>
+      </article>
+
+      <article class="bg-slate-900 border border-emerald-500/25 rounded-2xl p-3 flex items-center gap-2.5 min-w-0 col-span-2 sm:col-span-1">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-base shrink-0">💰</div>
+        <div class="min-w-0">
+          <p class="text-[10px] uppercase font-bold tracking-wider text-slate-500">Ombor qiymati</p>
+          <strong id="stat-value" class="block text-base font-extrabold text-emerald-400 tabular-nums truncate">$0.00</strong>
+        </div>
+      </article>
+    </section>
+
+    <!-- Workspace: form + inventory -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- LEFT: Add Item Form -->
+      <aside class="lg:col-span-4 space-y-4 lg:sticky lg:top-20">
+        <form id="item-form" novalidate class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/20 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-white tracking-tight">Yangi tovar qo'shish</h2>
+              <p class="text-[11px] text-slate-500 mt-0.5">Ombor ro'yxatiga yangi mahsulot kiriting.</p>
+            </div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+            </div>
           </div>
-          <div class="flex-1 flex flex-col sm:flex-row gap-2">
-            <input 
-              type="text" 
-              id="client-request-input" 
-              oninput="analyzeClientText(this.value)"
-              placeholder="Mijoz yozgan matnni tashlang (masalan: 'Assalomu alaykum 12 dekabr Toshkent Madina 3 kishiga bilet bormi?') yoki skrinshotni Ctrl+V qiling..."
-              class="flex-1 bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 outline-none transition-all"
+
+          <div>
+            <label for="item-name" class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Tovar nomi</label>
+            <input
+              type="text"
+              id="item-name"
+              autocomplete="off"
+              placeholder="Masalan: Pasport qopqog'i"
+              class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 outline-none transition-colors"
             />
-            <div class="flex items-center gap-2 shrink-0">
-              <label class="cursor-pointer px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition-all" title="Mijoz skrinshotini yuklash (Gemini Vision yoki OCR)">
-                <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
-                <span>Skrinshot yuklash</span>
-                <input type="file" accept="image/*" class="hidden" onchange="handleScreenshotUpload(event)" />
-              </label>
-              <button onclick="clearFilters()" class="px-3 py-2 rounded-xl bg-slate-800/70 hover:bg-slate-800 border border-slate-700/70 text-xs font-semibold text-slate-400 hover:text-white transition-all">
-                Tozalash
-              </button>
-            </div>
-          </div>
-        </div>
-        <div id="ai-parse-status" class="hidden mt-2 text-xs text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 rounded-lg px-3 py-1.5 flex items-center justify-between">
-          <span id="ai-parse-status-text"></span>
-          <button onclick="document.getElementById('ai-parse-status').classList.add('hidden')" class="text-emerald-400 hover:text-white ml-2">✕</button>
-        </div>
-      </div>
-
-      <!-- Filter & Pricing Controls Bar -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <!-- Route Quick Pills -->
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-xs font-semibold text-slate-400 mr-1">Yo'nalish:</span>
-            <button onclick="setRouteFilter('ALL')" data-route="ALL" class="route-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition-all">Barchasi</button>
-            <button onclick="setRouteFilter('TAS-MED')" data-route="TAS-MED" class="route-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all">TAS ➔ MED</button>
-            <button onclick="setRouteFilter('TAS-JED')" data-route="TAS-JED" class="route-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all">TAS ➔ JED</button>
-            <button onclick="setRouteFilter('MED-TAS')" data-route="MED-TAS" class="route-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all">MED ➔ TAS</button>
-            <button onclick="setRouteFilter('JED-TAS')" data-route="JED-TAS" class="route-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all">JED ➔ TAS</button>
-            <button onclick="setRouteFilter('MED-NMA')" data-route="MED-NMA" class="route-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all">MED ➔ NMA</button>
-            <button onclick="setRouteFilter('NMA-MED')" data-route="NMA-MED" class="route-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all">NMA ➔ MED</button>
+            <p id="name-error" class="text-[11px] text-rose-400 min-h-[15px] mt-1"></p>
           </div>
 
-          <!-- Unverified Counter Badge if any exist -->
-          <div id="unverified-warning-pill" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-950/70 border border-rose-500/40 text-xs text-rose-300">
-            <span>🚫 <strong id="unverified-count">0</strong> ta tasdiqlanmagan reys yashirildi</span>
-            <button onclick="toggleStrictWhitelist()" class="underline font-bold hover:text-white">Ko'rsatish</button>
-          </div>
-        </div>
-
-        <!-- Secondary Search Inputs: Keyword, Date, Passengers, Markup -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-2 border-t border-slate-800/80">
-          <!-- Free Text Search -->
-          <div class="lg:col-span-4">
-            <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Qidiruv (Reys, Egasi, Shahar, Narx, Joy)</label>
-            <div class="relative">
-              <input type="text" id="filter-search" oninput="renderFlights()" placeholder="Masalan: HY338, Abdulloh, Buxoro, 265, 12.12" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl pl-9 pr-3 py-2 text-sm text-white placeholder-slate-500 outline-none" />
-              <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
-            </div>
-          </div>
-
-          <!-- Date Filter -->
-          <div class="lg:col-span-2">
-            <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Sana (DD.MM)</label>
-            <input type="text" id="filter-date" oninput="renderFlights()" placeholder="Masalan: 12.12" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-sm font-mono text-white placeholder-slate-500 outline-none" />
-          </div>
-
-          <!-- Partner Filter Dropdown -->
-          <div class="lg:col-span-2">
-            <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Hamkor (Reys egasi)</label>
-            <select id="filter-partner" onchange="renderFlights()" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
-              <option value="ALL">Barcha hamkorlar</option>
+          <div>
+            <label for="item-category" class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Kategoriya</label>
+            <select
+              id="item-category"
+              class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-sm text-white outline-none"
+            >
+              <option value="Elektronika">Elektronika</option>
+              <option value="Kantselyariya">Kantselyariya</option>
+              <option value="Ofis jihozlari">Ofis jihozlari</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Boshqa">Boshqa</option>
             </select>
           </div>
 
-          <!-- Passenger Count Stepper -->
-          <div class="lg:col-span-2">
-            <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Yo'lovchilar soni</label>
-            <div class="flex items-center bg-slate-950 border border-slate-800 rounded-xl overflow-hidden">
-              <button onclick="changePassengers(-1)" class="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 font-bold transition-colors">−</button>
-              <input type="number" id="passenger-count" value="1" min="1" max="50" onchange="renderFlights()" class="w-full bg-transparent text-center text-sm font-bold text-emerald-400 tabular-nums outline-none" />
-              <button onclick="changePassengers(1)" class="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 font-bold transition-colors">+</button>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="item-qty" class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Miqdor</label>
+              <input
+                type="number"
+                id="item-qty"
+                min="0"
+                step="1"
+                value="1"
+                class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 outline-none tabular-nums"
+              />
+              <p id="qty-error" class="text-[11px] text-rose-400 min-h-[15px] mt-1"></p>
+            </div>
+            <div>
+              <label for="item-price" class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Narx ($)</label>
+              <input
+                type="number"
+                id="item-price"
+                min="0"
+                step="0.01"
+                placeholder="3.50"
+                class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 outline-none tabular-nums"
+              />
+              <p id="price-error" class="text-[11px] text-rose-400 min-h-[15px] mt-1"></p>
             </div>
           </div>
 
-          <!-- Markup Quick Selector ($15 / $20 / Custom) -->
-          <div class="lg:col-span-2">
-            <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Ustama (Foyda / kishi)</label>
-            <div class="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-xl p-1">
-              <button onclick="setMarkup(15)" id="markup-btn-15" class="flex-1 py-1 rounded-lg text-xs font-bold transition-all bg-emerald-600 text-white">+$15</button>
-              <button onclick="setMarkup(20)" id="markup-btn-20" class="flex-1 py-1 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">+$20</button>
-              <div class="relative w-14">
-                <span class="absolute left-1.5 top-1 text-xs text-slate-500">$</span>
-                <input type="number" id="custom-markup-input" value="15" min="0" max="500" oninput="setCustomMarkup(this.value)" class="w-full bg-slate-900 rounded-lg pl-4 pr-1 py-1 text-xs font-mono font-bold text-white outline-none text-right" />
+          <button
+            type="submit"
+            class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-emerald-950/50 transition-all flex items-center justify-center gap-2"
+          >
+            <span class="text-lg leading-none">+</span>
+            <span>Tovarni qo'shish</span>
+          </button>
+        </form>
+
+        <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-3.5 text-[11px] text-slate-400 leading-relaxed">
+          <p class="font-bold text-slate-300 mb-1">💾 Avtomatik saqlash</p>
+          Barcha tovarlar brauzeringiz xotirasida (LocalStorage) saqlanadi — sahifani yangilaganingizda ham ro'yxat yo'qolmaydi.
+        </div>
+      </aside>
+
+      <!-- RIGHT: Filters + Items -->
+      <section class="lg:col-span-8 space-y-3">
+
+        <!-- Filter Bar -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow-sm space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-end gap-2.5">
+            <div class="flex-1 min-w-0">
+              <label for="search-input" class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Qidiruv</label>
+              <div class="relative">
+                <input
+                  type="search"
+                  id="search-input"
+                  autocomplete="off"
+                  placeholder="Tovar nomi yoki kategoriya bo'yicha..."
+                  class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl pl-9 pr-3 py-2 text-sm text-white placeholder-slate-500 outline-none transition-colors"
+                />
+                <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                </svg>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Main Split Workspace: Left = Flight Results, Right = Live Client Copy-Paste Panel -->
-      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-        
-        <!-- Flight Cards List (8 cols on XL) -->
-        <div class="xl:col-span-8 space-y-3">
-          <div class="flex items-center justify-between px-1">
-            <h2 class="text-sm font-bold text-slate-300">
-              Topilgan reyslar: <span id="visible-flights-count" class="text-emerald-400 font-mono">0</span> ta
-            </h2>
-            <div class="flex items-center gap-2 text-xs text-slate-400">
-              <span>Saralash:</span>
-              <select id="sort-by" onchange="renderFlights()" class="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs text-slate-200 outline-none">
-                <option value="date">Sana bo'yicha (yaqini oldin)</option>
-                <option value="price-asc">Narx bo'yicha (arzonidan)</option>
-                <option value="seats-desc">Joylar soni (ko'pidan)</option>
+            <div class="sm:w-44">
+              <label for="category-filter" class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Kategoriya</label>
+              <select
+                id="category-filter"
+                class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-sm text-white outline-none"
+              >
+                <option value="all">Barcha kategoriyalar</option>
+                <option value="Elektronika">Elektronika</option>
+                <option value="Kantselyariya">Kantselyariya</option>
+                <option value="Ofis jihozlari">Ofis jihozlari</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Boshqa">Boshqa</option>
+              </select>
+            </div>
+            <div class="sm:w-48">
+              <label for="sort-by" class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Saralash</label>
+              <select
+                id="sort-by"
+                class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-sm text-white outline-none"
+              >
+                <option value="newest">Yangi qo'shilganlar</option>
+                <option value="name">Nomi bo'yicha</option>
+                <option value="qty">Miqdor (ko'pidan)</option>
+                <option value="price">Narx (qimmatidan)</option>
               </select>
             </div>
           </div>
 
-          <div id="flights-container" class="space-y-2.5">
-            <!-- Flight Cards injected by JS -->
-          </div>
-        </div>
-
-        <!-- Sticky Client Reply Generator & Partner Quick Message (4 cols on XL) -->
-        <div class="xl:col-span-4 xl:sticky xl:top-20 space-y-4">
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
-            <div class="flex items-center justify-between mb-3">
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                <h3 class="text-sm font-extrabold text-white tracking-tight">MIJOZGA TAYYOR JAVOB</h3>
-              </div>
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                🔒 Kassa & Hamkor yashirilgan
-              </span>
-            </div>
-
-            <!-- Language Switcher Tabs -->
-            <div class="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 mb-3">
-              <button onclick="setReplyLang('uz_lat')" id="lang-btn-uz_lat" class="reply-lang-btn py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition-all">O'zbekcha</button>
-              <button onclick="setReplyLang('uz_cyr')" id="lang-btn-uz_cyr" class="reply-lang-btn py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all">Ўзбекча</button>
-              <button onclick="setReplyLang('ru')" id="lang-btn-ru" class="reply-lang-btn py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all">Русский</button>
-            </div>
-
-            <!-- Selected Flight Summary Pill -->
-            <div id="selected-flight-meta" class="mb-2.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800/90 text-xs text-slate-400">
-              Chap tomondan reysni tanlang ("Javob tayyorlash" tugmasini bosing).
-            </div>
-
-            <!-- Editable Sanitized Message Textarea -->
-            <textarea id="client-reply-textarea" rows="9" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl p-3 text-xs sm:text-sm text-slate-100 leading-relaxed outline-none resize-none" placeholder="Reys tanlanganda mijozga yuboriladigan toza matn shu yerda avtomatik hosil bo'ladi..."></textarea>
-
-            <!-- Action Buttons -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
-              <button onclick="copyClientReply()" class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-950/50 transition-all flex items-center justify-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"/></svg>
-                <span>Mijozga Nusxalash</span>
-              </button>
-
-              <button onclick="copyPartnerBookingRequest()" id="copy-partner-btn" disabled class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-bold text-xs sm:text-sm border border-slate-700 transition-all flex items-center justify-center gap-2" title="Hamkorga joy so'rash uchun tezkor xabar">
-                <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
-                <span>Hamkorga So'rov</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ==================== TAB 2: DATABASE UPLOAD ("AKTUAL BAZA") ==================== -->
-    <section id="view-upload" class="hidden space-y-4">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        
-        <!-- Paste Box & Controls (8 cols) -->
-        <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-lg">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-base sm:text-lg font-extrabold text-white">Aktual Baza Yuklash (Telegram Xabarlar)</h2>
-              <p class="text-xs text-slate-400 mt-0.5">Hamkorlar tashlagan xom matnlarni shu yerga tashlang. Tizim reys egasini, kassa narxini va joylarni avtomatik ajratadi.</p>
-            </div>
-            <button onclick="loadSampleDatabase()" class="px-3.5 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 text-xs font-bold transition-all flex items-center gap-1.5">
-              <span>⚡ Namuna baza yuklash (Test)</span>
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80">
+            <button id="favorites-filter" type="button" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-slate-950 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700">
+              <span class="text-amber-300">★</span>
+              <span>Sevimlilar</span>
             </button>
-          </div>
-
-          <!-- Optional Default Owner Override for single-partner paste -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-950 p-3 rounded-xl border border-slate-800">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Agar matnda hamkor nomi yozilmagan bo'lsa:</label>
-              <select id="upload-fallback-partner" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs sm:text-sm text-white outline-none">
-                <option value="AUTO">Avtomatik aniqlash (Matn ichidan)</option>
-                <!-- Verified partners populated dynamically -->
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Standart bagaj (agar ko'rsatilmagan bo'lsa):</label>
-              <input type="text" id="upload-default-baggage" value="20kg + 7kg bagaj" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs sm:text-sm text-white outline-none" />
-            </div>
-          </div>
-
-          <!-- Raw Telegram Textarea -->
-          <div>
-            <textarea id="raw-flights-textarea" rows="13" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl p-4 font-mono text-xs sm:text-sm text-slate-100 placeholder-slate-600 leading-relaxed outline-none" placeholder="Misol uchun:
-FARRUX PAXLAVON
-03DEC C6-332 MED-TAS 17:30 - 00:10 280$ 20HK
-09.12.26 JED 11:40 TAS 19:40 HY338 Kassa 270 (12 joy)
-12.12 TAS-MED 08:20 11:45 265$ | 13.12 MED-TAS 15:00 21:30 270$
-
-Abdullokh JaloL
-12 dekabr Toshkent - Madina 08:20 11:45 HY 511 kassa 265 (12 joy)
-12.12 TAS-MED 08:20-11:45 9S-501 265$ 15HK 23kg+8kg"></textarea>
-          </div>
-
-          <!-- Replace All vs Append Action Buttons -->
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <div class="flex flex-wrap items-center gap-3">
-              <button onclick="processUpload('replace')" class="px-5 py-3 rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-950/50 transition-all flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
-                <span>Yangi baza (Replace All)</span>
-              </button>
-
-              <button onclick="processUpload('append')" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-950/50 transition-all flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                <span>Qo'shish (Append)</span>
-              </button>
-            </div>
-
-            <button onclick="clearDatabaseConfirm()" class="px-3.5 py-2.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/30 text-rose-300 text-xs font-bold transition-all">
-              Bazani tozalash
+            <button id="stock-filter" type="button" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-slate-950 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700">
+              <span>📦</span>
+              <span>Mavjudlar</span>
+            </button>
+            <button id="reset-filters" type="button" class="ml-auto px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-white hover:bg-slate-800 border border-transparent hover:border-slate-700 transition-all">
+              Filtrlarni tozalash
             </button>
           </div>
         </div>
 
-        <!-- Guide & Whitelist Status Card (4 cols) -->
-        <div class="lg:col-span-4 space-y-4">
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-            <h3 class="text-sm font-extrabold text-emerald-400 uppercase tracking-wider">Qanday formatlarni tushunadi?</h3>
-            <ul class="space-y-2.5 text-xs text-slate-300">
-              <li class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-[11px] text-slate-300">
-                <span class="text-emerald-400 font-bold block mb-1">1-format (Qisqa):</span>
-                03DEC C6-332 MED-TAS 17:30 - 00:10 280$ 20HK
-              </li>
-              <li class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-[11px] text-slate-300">
-                <span class="text-emerald-400 font-bold block mb-1">2-format (Kassa yozuvi):</span>
-                09.12.26 JED 11:40 TAS 19:40 HY338 Kassa 270
-              </li>
-              <li class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-[11px] text-slate-300">
-                <span class="text-emerald-400 font-bold block mb-1">3-format (Bir qatorda bir nechta reys):</span>
-                12.12 TAS-MED 08:20 11:45 265$ | 13.12 MED-TAS 15:00 21:30 270$
-              </li>
-              <li class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-[11px] text-slate-300">
-                <span class="text-emerald-400 font-bold block mb-1">4-format (Shahar nomlari bilan):</span>
-                12 dekabr Toshkent - Madina 08:20 11:45 HY 511 kassa 265 (12 joy)
-              </li>
-              <li class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-[11px] text-slate-300">
-                <span class="text-emerald-400 font-bold block mb-1">5-format (Ko'p hamkorli blok):</span>
-                Blok tepasida hamkor ismi (masalan: <span class="text-amber-300">FARRUX PAXLAVON</span>) yozilsa, pastidagi barcha reyslar shu hamkorga biriktiriladi.
-              </li>
-              <li class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-[11px] text-slate-300">
-                <span class="text-emerald-400 font-bold block mb-1">6-format (Kanal e'loni, bo'lim sarlavhasi bilan):</span>
-                TOSHKENT — MADINA (OW)<br />• 09.12 | 16:00 – 20:30 | 7Q125 — 405$
-              </li>
-              <li class="text-[11px] text-slate-400 leading-relaxed">
-                OW e'lonlarda yo'nalish sarlavhadan olinadi; Toshkent, Madina, Jidda, Samarqand, Buxoro, Urganch, Andijon, Qarshi, Navoiy, Farg'ona, Namangan, Termiz va bir nechta xalqaro shahar nomlari taniladi. Hamkor/egasi alohida "Hamkor:" yoki "Reys egasi:" bilan, telefon raqami bilan birga ham yozilishi mumkin. Ustunlarni ajratuvchi "|" belgisi saqlanadi, bagaj ko'rsatilmaganida standart bagaj qo'llanadi. Borish-kelish (RT) yozuvlari hozircha bir tomonlama bazaga kiritilmaydi.
-              </li>
-              <li class="text-[11px] text-slate-400 leading-relaxed">
-                Har bir reys alohida yozuv bo'lib qo'shiladi. Narx, joylar yoki bagaj keyingi qatorga tushib qolsa ham, oldingi reysga biriktiriladi.
-              </li>
-            </ul>
-          </div>
-
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
-            <h3 class="text-sm font-extrabold text-white">Tasdiqlangan 6 Hamkor (Whitelist)</h3>
-            <p class="text-xs text-slate-400">Faqat ushbu hamkorlarning reyslari ishonchli hisoblanadi:</p>
-            <div id="upload-partners-badge-list" class="flex flex-wrap gap-1.5 pt-2">
-              <!-- Populated by JS -->
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ==================== TAB 3: TELEGRAM CHANNEL POST GENERATOR ("KANALGA") ==================== -->
-    <section id="view-channel" class="hidden">
-      <div class="max-w-4xl mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <!-- Inventory Heading -->
+        <div class="flex flex-wrap items-end justify-between gap-2 px-1 pt-1">
           <div>
-            <h2 class="text-lg font-extrabold text-white">Telegram Kanal Uchun Tayyor Post</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Barcha <strong class="text-rose-400">Kassa narxlari</strong> va <strong class="text-rose-400">Hamkor ismlari</strong> avtomatik o'chirilgan holda xronologik tartibda tuziladi.</p>
+            <h2 class="text-sm font-extrabold text-white tracking-tight">Tovarlar ro'yxati</h2>
+            <p class="text-[11px] text-slate-500">Miqdorni +/− bilan boshqaring, holatni bir bosishda o'zgartiring.</p>
           </div>
           <div class="flex items-center gap-2">
-            <label class="flex items-center gap-2 text-xs text-slate-300 bg-slate-950 px-3 py-2 rounded-xl border border-slate-800 cursor-pointer">
-              <input type="checkbox" id="channel-show-seats" checked onchange="generateChannelPost()" class="accent-emerald-500 rounded" />
-              <span>Joy holatini ko'rsatish</span>
-            </label>
-            <button onclick="copyChannelPost()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-950/50 transition-all flex items-center gap-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"/></svg>
-              <span>Postni Nusxalash</span>
+            <span class="text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400">
+              <strong id="visible-count" class="text-emerald-400 tabular-nums">0</strong> ta ko'rinmoqda
+            </span>
+            <button id="clear-all-btn" type="button" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/30 text-rose-300 transition-all disabled:opacity-40 disabled:pointer-events-none">
+              🗑 Omborni tozalash
             </button>
           </div>
         </div>
 
-        <textarea id="channel-post-output" rows="18" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl p-4 font-sans text-sm text-slate-100 leading-relaxed outline-none"></textarea>
-      </div>
-    </section>
+        <!-- Items Grid -->
+        <div id="items-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
 
-    <!-- ==================== TAB 4: SETTINGS & WHITELIST MANAGEMENT ==================== -->
-    <section id="view-settings" class="hidden">
-      <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-5">
-        
-        <!-- Verified Partners Whitelist Management -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-base font-extrabold text-white">Tasdiqlangan Hamkorlar (Whitelist)</h2>
-              <p class="text-xs text-slate-400">Faqat ushbu ro'yxatdagi hamkorlar ishonchli deb belgilanadi.</p>
-            </div>
-            <button onclick="resetDefaultPartners()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition-all">
-              Standart 6 taga qaytarish
-            </button>
+        <noscript>
+          <div class="bg-amber-950/60 border border-amber-500/40 text-amber-200 text-sm rounded-2xl p-4">
+            Ilova ishlashi uchun brauzeringizda JavaScript yoqilgan bo'lishi kerak.
           </div>
-
-          <div class="flex gap-2">
-            <input type="text" id="new-partner-input" placeholder="Yangi hamkor nomi..." class="flex-1 bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-sm text-white outline-none" />
-            <button onclick="addPartner()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-all">
-              + Qo'shish
-            </button>
-          </div>
-
-          <div id="settings-partners-list" class="space-y-2 max-h-80 overflow-y-auto pr-1">
-            <!-- Partner rows populated by JS -->
-          </div>
-        </div>
-
-        <!-- Agency Contact Footer & Optional Gemini AI Key -->
-        <div class="space-y-5">
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-            <h2 class="text-base font-extrabold text-white">Agentlik Kontaktlari (Kanal posti uchun)</h2>
-            <p class="text-xs text-slate-400">Telegram kanal postining eng pastki qismiga avtomatik qo'shiladi.</p>
-            
-            <div class="space-y-2.5">
-              <div>
-                <label class="block text-xs font-semibold text-slate-400 mb-1">Agentlik nomi</label>
-                <input type="text" id="setting-agency-name" oninput="saveAgencySettings()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-400 mb-1">Telefon raqamlar</label>
-                <input type="text" id="setting-agency-phones" oninput="saveAgencySettings()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-400 mb-1">Telegram menejer / Manzil</label>
-                <input type="text" id="setting-agency-tg" oninput="saveAgencySettings()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white outline-none" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Optional Gemini API Key for AI Screenshot & Messy Text Parsing -->
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <h2 class="text-base font-extrabold text-white">Gemini AI Integratsiyasi (Ixtiyoriy)</h2>
-              <span class="text-[11px] px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-semibold">Skrinshot OCR</span>
-            </div>
-            <p class="text-xs text-slate-400">Tizim internetsiz ham o'zining ichki algoritmi bilan ishlaydi. Agar mijoz tashlagan murakkab rasm/skrinshotlarni AI orqali o'qitmoqchi bo'lsangiz, Gemini API kalitini kiriting:</p>
-            <input type="password" id="setting-gemini-key" oninput="saveAgencySettings()" placeholder="AIzaSy..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm font-mono text-white outline-none" />
-          </div>
-        </div>
-
-      </div>
-    </section>
-
+        </noscript>
+      </section>
+    </div>
   </main>
+
+  <footer class="border-t border-slate-800/80 py-4">
+    <div class="max-w-[1500px] mx-auto px-3 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+      <span>Umra Avia B2B — Ombor boshqaruvi moduli</span>
+      <span>Ma'lumotlar faqat brauzeringizda saqlanadi · LocalStorage</span>
+    </div>
+  </footer>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-[60] items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-2xl shadow-black/50">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 flex items-center justify-center text-lg font-extrabold shrink-0">!</div>
+        <div class="min-w-0">
+          <h3 id="confirm-title" class="text-sm font-extrabold text-white"></h3>
+          <p id="confirm-text" class="text-xs text-slate-400 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-5">
+        <button id="confirm-cancel" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition-all">
+          Bekor qilish
+        </button>
+        <button id="confirm-ok" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-all">
+          O'chirish
+        </button>
+      </div>
+    </div>
+  </div>
 
   <script>
     /* =====================================================================
-       UMRA AVIA B2B — Operator Terminali
-       Barcha tugmalar uchun ishlaydigan mantiq (state, parser, render, AI)
+       UMRA AVIA B2B — Ombor Boshqaruvi
+       State, LocalStorage, filtr, render va toast mantiqi
        ===================================================================== */
+    'use strict';
 
-    // ==================== KONSTANTALAR ====================
-    const STORAGE_KEYS = {
-      flights: 'umra_flights_v1',
-      partners: 'umra_partners_v1',
-      agency: 'umra_agency_v1',
-      ui: 'umra_ui_v1'
-    };
+    const STORAGE_KEY = 'umra_inventory_v1';
+    const CATEGORIES = ['Elektronika', 'Kantselyariya', 'Ofis jihozlari', 'Marketing', 'Boshqa'];
 
-    const DEFAULT_PARTNERS = [
-      'FARRUX PAXLAVON',
-      'ABDULLOKH JALOL',
-      'SAID TRAVEL',
-      'MEHR GROUP',
-      'AL-BARAKA TOURS',
-      'NUR TRAVEL'
-    ];
-
-    const CITY_ALIASES = {
-      TAS: ['tas', 'toshkent', 'ташкент', 'tashkent', 'toşkent', 'тошкент'],
-      MED: ['med', 'madina', 'мадина', 'medina', 'медина', 'мадинa'],
-      JED: ['jed', 'jeddah', 'jidda', 'джидда', 'jiddah', 'jedda', 'джидда'],
-      NMA: ['nma', 'namangan', 'наманган', 'namangon'],
-      FGA: ['fga', 'fargona', 'farg‘ona', 'fargʻona', 'fergana', 'фергана'],
-      TER: ['ter', 'termiz', 'termez', 'термез'],
-      BHK: ['bhk', 'bukhara', 'buxoro', 'buhara', 'бухара'],
-      SKD: ['skd', 'samarkand', 'samarqand', 'самарканд'],
-      UGC: ['ugc', 'urgench', 'urganch', 'ургенч'],
-      AZN: ['azn', 'andijan', 'andijon', 'андижан'],
-      KSQ: ['ksq', 'qarshi', 'karshi', 'карши'],
-      NVI: ['nvi', 'navoi', 'navoiy', 'навоий'],
-      RUH: ['ruh', 'riyadh', 'riadh', 'рияд'],
-      DMM: ['dmm', 'dammam', 'даммам'],
-      DXB: ['dxb', 'dubai', 'дубай'],
-      AUH: ['auh', 'abu dhabi', 'абу даби'],
-      IST: ['ist', 'istanbul', 'истанбул'],
-      SAW: ['saw', 'sabiha', 'сабиха'],
-      SHJ: ['shj', 'sharjah', 'шарджа'],
-      DOH: ['doh', 'doha', 'доха'],
-      FRU: ['fru', 'bishkek', 'бишкек'],
-      OSS: ['oss', 'osh', 'ош']
-    };
-
-    const UZ_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
-    const ENG_MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-
-    // ==================== GLOBAL STATE ====================
     const state = {
-      flights: [],
-      partners: [],
-      agency: { name: 'UMRA AVIA', phones: '+998 90 000 00 00', tg: '@umra_avia' },
-      geminiKey: '',
-      strictWhitelist: true,
-      route: 'ALL',
-      query: '',
-      dateFilter: '',
-      partnerFilter: 'ALL',
-      passengers: 1,
-      markup: 15,
-      sortBy: 'date',
-      replyLang: 'uz_lat',
-      selectedFlightId: null,
-      scope: 'client' // 'client' | 'channel'
+      search: '',
+      category: 'all',
+      favoritesOnly: false,
+      inStockOnly: false,
+      sortBy: 'newest'
     };
-    window.state = state; // debug / konsol uchun
 
-    // ==================== KICHIK YORDAMCHILAR ====================
-    function $(id) { return document.getElementById(id); }
+    let items = [];
+    let pendingConfirm = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    // ==================== YORDAMCHILAR ====================
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
+
+    function money(value) {
+      const n = Number(value) || 0;
+      return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
 
     function escapeHtml(str) {
       return String(str == null ? '' : str)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-
-    function normalizeName(name) {
-      return String(name || '').toUpperCase().replace(/\s+/g, ' ').trim();
-    }
-
-    // Qidiruv uchun tinish belgilari va lotin/kirill apostroflarini bir xil ko'rinishga keltiramiz.
-    function normalizeSearchText(value) {
-      const cyrillicToLatin = { а: 'a', б: 'b', в: 'v', г: 'g', ғ: 'g', д: 'd', е: 'e', ё: 'yo', ж: 'j', з: 'z', и: 'i', й: 'y', к: 'k', қ: 'q', л: 'l', м: 'm', н: 'n', о: 'o', ў: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'x', ҳ: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'shch', э: 'e', ю: 'yu', я: 'ya' };
-      return String(value == null ? '' : value)
-        .toLocaleLowerCase('uz-UZ')
-        .replace(/[а-яёўғқҳ]/g, letter => cyrillicToLatin[letter] || letter)
-        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-        .replace(/[‘’ʻʼ`´]/g, "'")
-        .replace(/[^a-z0-9а-яёўғқҳ]+/gi, ' ')
-        .replace(/\s+/g, ' ').trim();
-    }
-
-    function searchDistance(a, b) {
-      if (Math.abs(a.length - b.length) > 2) return 99;
-      let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
-      for (let i = 1; i <= a.length; i++) {
-        const row = [i];
-        for (let j = 1; j <= b.length; j++) {
-          row[j] = Math.min(row[j - 1] + 1, prev[j] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-        }
-        prev = row;
-      }
-      return prev[b.length];
-    }
-
-    function resolvePartnerName(name) {
-      const normalized = normalizeName(name);
-      const exact = state.partners.find(partner => normalizeName(partner) === normalized);
-      if (exact) return exact;
-      const words = normalized.split(/\s+/);
-      if (words.length < 1 || words.length > 5) return normalized;
-      const closeMatches = state.partners.filter(partner => {
-        const candidate = normalizeName(partner).split(/\s+/);
-        return candidate.length === words.length && words.every((word, index) => {
-          const other = candidate[index];
-          return word === other || (word.length >= 5 && other.length >= 5 && searchDistance(word, other) <= 1);
-        });
-      });
-      return closeMatches.length === 1 ? closeMatches[0] : normalized;
-    }
-
-    function isVerifiedPartner(name) {
-      const n = normalizeName(name);
-      return state.partners.some(p => normalizeName(p) === n);
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function toast(message, type) {
@@ -650,1542 +412,418 @@ Abdullokh JaloL
       setTimeout(() => {
         el.classList.add('opacity-0', 'translate-y-2');
         setTimeout(() => el.remove(), 300);
-      }, 3200);
-    }
-
-    function copyText(text, successMessage) {
-      const value = String(text || '');
-      if (!value.trim()) { toast('Nusxalash uchun matn bo\'sh', 'warn'); return; }
-
-      const done = () => toast(successMessage || 'Nusxalandi ✔', 'success');
-      const fallback = () => {
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = value;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          ta.remove();
-          done();
-        } catch (e) {
-          toast('Nusxalash imkoni bo\'lmadi — matnni qo\'lda belgilang', 'error');
-        }
-      };
-
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(value).then(done).catch(fallback);
-      } else {
-        fallback();
-      }
+      }, 3000);
     }
 
     // ==================== PERSISTENCE ====================
-    function loadStorage() {
-      try {
-        const flights = JSON.parse(localStorage.getItem(STORAGE_KEYS.flights) || 'null');
-        const partners = JSON.parse(localStorage.getItem(STORAGE_KEYS.partners) || 'null');
-        const agency = JSON.parse(localStorage.getItem(STORAGE_KEYS.agency) || 'null');
-
-        state.partners = Array.isArray(partners) && partners.length ? partners : DEFAULT_PARTNERS.slice();
-        state.agency = Object.assign({ name: 'UMRA AVIA', phones: '+998 90 000 00 00', tg: '@umra_avia' }, agency || {});
-        state.flights = Array.isArray(flights) ? flights : buildSampleFlights();
-        if (!Array.isArray(flights)) saveFlights();
-      } catch (e) {
-        state.partners = DEFAULT_PARTNERS.slice();
-        state.flights = buildSampleFlights();
-      }
-    }
-
-    function saveFlights() {
-      try { localStorage.setItem(STORAGE_KEYS.flights, JSON.stringify(state.flights)); } catch (e) { /* ignore quota */ }
-    }
-    function savePartners() {
-      try { localStorage.setItem(STORAGE_KEYS.partners, JSON.stringify(state.partners)); } catch (e) { /* ignore */ }
-    }
-    function saveAgency() {
-      try { localStorage.setItem(STORAGE_KEYS.agency, JSON.stringify(state.agency)); } catch (e) { /* ignore */ }
-    }
-
-    // ==================== SANA YORDAMCHILARI ====================
-    function today() {
-      const d = new Date();
-      return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-    }
-
-    function toIso(y, m, d) {
-      return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-    }
-
-    function isoFromParts(day, month, year) {
-      const now = new Date();
-      let y = year || now.getFullYear();
-      if (y < 100) y += 2000;
-      const d = Math.min(Math.max(day, 1), 31);
-      const m = Math.min(Math.max(month, 1), 12);
-      // Yilsiz sanalar yil chegarasidan o'tgan e'lonlarda (masalan, 04.01)
-      // kelayotgan yanvarni o'tgan yil deb qabul qilmasin.
-      if (!year && m <= now.getMonth() + 1 - 6) y += 1;
-      return toIso(y, m, d);
-    }
-
-    function parseDateToken(token) {
-      if (!token) return null;
-      const t = token.trim().toUpperCase().replace(/[.,]$/, '');
-
-      // 12.12 / 12/12/26 / 12-12-2026
-      let m = t.match(/^(\d{1,2})[.\/\-](\d{1,2})(?:[.\/\-](\d{2,4}))?$/);
-      if (m) return isoFromParts(+m[1], +m[2], m[3] ? +m[3] : null);
-
-      // 03DEC yoki 3DEK
-      m = t.match(/^(\d{1,2})\s*([A-Z]{3})$/);
-      if (m) {
-        let idx = ENG_MONTHS.indexOf(m[2]);
-        if (idx < 0) idx = UZ_MONTHS.findIndex(n => n.slice(0, 3).toUpperCase() === m[2]);
-        if (idx >= 0) return isoFromParts(+m[1], idx + 1, null);
-      }
-
-      // 12 dekabr / 12-декабря
-      m = t.match(/^(\d{1,2})\s*([A-Za-zА-Яа-яЎўҒғҚқҲҳ]+)$/);
-      if (m) {
-        const word = m[2].toLowerCase().slice(0, 3);
-        const idx = UZ_MONTHS.findIndex(n => n.slice(0, 3) === word) >= 0
-          ? UZ_MONTHS.findIndex(n => n.slice(0, 3) === word)
-          : ENG_MONTHS.findIndex(n => n.toLowerCase() === word);
-        if (idx >= 0) return isoFromParts(+m[1], idx + 1, null);
-      }
-      return null;
-    }
-
-    function formatDate(iso) {
-      const parts = String(iso || '').split('-');
-      if (parts.length !== 3) return String(iso || '');
-      return parts[2] + '.' + parts[1] + '.' + parts[0].slice(2);
-    }
-
-    function formatDateLong(iso) {
-      const parts = String(iso || '').split('-');
-      if (parts.length !== 3) return String(iso || '');
-      const d = +parts[2], mIdx = +parts[1] - 1;
-      const month = UZ_MONTHS[mIdx] ? UZ_MONTHS[mIdx].charAt(0).toUpperCase() + UZ_MONTHS[mIdx].slice(1) : '';
-      return d + '-' + month + ', ' + parts[0];
-    }
-
-    function daysUntil(iso) {
-      const parts = String(iso || '').split('-');
-      if (parts.length !== 3) return 99999;
-      const target = new Date(+parts[0], +parts[1] - 1, +parts[2]);
-      return Math.round((target - today()) / 86400000);
-    }
-
-    function routeLabel(route) {
-      return String(route || '').replace('-', ' ➔ ');
-    }
-
-    // ==================== NAMUNA BAZA ====================
-    function buildSampleFlights() {
-      const now = new Date();
-      const iso = (offset) => {
-        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
-        return toIso(d.getFullYear(), d.getMonth() + 1, d.getDate());
-      };
-      const raw = [
-        { date: iso(3), route: 'TAS-MED', carrier: '9S-501', dep: '08:20', arr: '11:45', price: 265, seats: 23, baggage: '23kg + 8kg', partner: 'FARRUX PAXLAVON' },
-        { date: iso(4), route: 'MED-TAS', carrier: 'C6-332', dep: '17:30', arr: '00:10', price: 280, seats: 17, baggage: '20kg + 7kg', partner: 'FARRUX PAXLAVON' },
-        { date: iso(5), route: 'TAS-JED', carrier: 'HY-338', dep: '11:40', arr: '19:40', price: 270, seats: 12, baggage: '20kg + 7kg', partner: 'ABDULLOKH JALOL' },
-        { date: iso(5), route: 'JED-TAS', carrier: 'HY-337', dep: '21:10', arr: '04:55', price: 275, seats: 8, baggage: '30kg + 7kg', partner: 'ABDULLOKH JALOL' },
-        { date: iso(6), route: 'MED-NMA', carrier: 'C6-712', dep: '14:15', arr: '22:35', price: 290, seats: 5, baggage: '20kg + 7kg', partner: 'SAID TRAVEL' },
-        { date: iso(6), route: 'NMA-MED', carrier: 'C6-711', dep: '03:40', arr: '09:50', price: 285, seats: 31, baggage: '20kg + 7kg', partner: 'MEHR GROUP' },
-        { date: iso(8), route: 'TAS-MED', carrier: '9S-503', dep: '07:10', arr: '10:25', price: 259, seats: 2, baggage: '20kg + 7kg', partner: 'AL-BARAKA TOURS' },
-        { date: iso(9), route: 'JED-TAS', carrier: 'HY-339', dep: '13:25', arr: '21:05', price: 268, seats: 19, baggage: '23kg + 8kg', partner: 'NUR TRAVEL' }
+    function sampleItems() {
+      const now = Date.now();
+      const day = 864e5;
+      return [
+        { id: uid(), name: "Pasport qopqog'i (yashil)", category: 'Kantselyariya', quantity: 24, price: 3.5, favorite: true, inStock: true, createdAt: new Date(now - 6 * day).toISOString() },
+        { id: uid(), name: 'A4 qog\'oz (500 varaq)', category: 'Kantselyariya', quantity: 12, price: 4.8, favorite: false, inStock: true, createdAt: new Date(now - 5 * day).toISOString() },
+        { id: uid(), name: 'QR / shtrix skaner', category: 'Elektronika', quantity: 2, price: 45, favorite: false, inStock: true, createdAt: new Date(now - 4 * day).toISOString() },
+        { id: uid(), name: 'Tashrif kartochkalari', category: 'Marketing', quantity: 150, price: 0.15, favorite: false, inStock: true, createdAt: new Date(now - 3 * day).toISOString() },
+        { id: uid(), name: 'Kassa chek printeri', category: 'Ofis jihozlari', quantity: 1, price: 120, favorite: false, inStock: true, createdAt: new Date(now - 2 * day).toISOString() },
+        { id: uid(), name: 'Umra sumkasi (yashil)', category: 'Marketing', quantity: 0, price: 8, favorite: false, inStock: false, createdAt: new Date(now - 1 * day).toISOString() }
       ];
-      return raw.map((f, i) => Object.assign({}, f, {
-        id: 'fl-' + Date.now() + '-' + i,
-        verified: isVerifiedPartner(f.partner)
-      }));
     }
 
-    // ==================== MATN PARSERI ====================
-    // Telegramdan yopishib kelgan matnlarni ham, jadval ko'rinishidagi
-    // matnlarni ham tushunadi. Asosiy qoida: HAR BIR reys alohida yozuv
-    // bo'lib qo'shiladi — bir qatorda 2-3 reys bo'lsa ham, sana/vaqt/yo'nalish
-    // qismlari bir-biridan ajratiladi. Hech bir reys jimgina tashlab ketilmaydi.
-    const MONTH_LOOKUP = {};
-    ENG_MONTHS.forEach((m, i) => { MONTH_LOOKUP[m] = i + 1; });
-    UZ_MONTHS.forEach((m, i) => { MONTH_LOOKUP[m.slice(0, 3).toUpperCase()] = i + 1; });
-    // O'zbekcha qisqartmalar (avgust -> AVG, sentabr -> SEN)
-    [['YAN', 1], ['FEV', 2], ['AVG', 8], ['SEN', 9], ['OKT', 10], ['NOY', 11], ['DEK', 12]]
-      .forEach(pair => { MONTH_LOOKUP[pair[0]] = pair[1]; });
-    // Ruscha oy nomlari va qisqartmalari
-    [['ЯНВАР', 1], ['ФЕВРАЛ', 2], ['МАРТ', 3], ['АПРЕЛ', 4], ['МАЯ', 5], ['МАЙ', 5], ['ИЮН', 6], ['ИЮЛ', 7],
-     ['АВГУСТ', 8], ['СЕНТЯБР', 9], ['ОКТЯБР', 10], ['НОЯБР', 11], ['ДЕКАБР', 12]]
-      .forEach(pair => { MONTH_LOOKUP[pair[0]] = pair[1]; });
-
-    const LETTER_WORD = '([A-Za-zА-Яа-яЎўҒғҚқҲҳ]{3,})';
-    // Vaqt: 08:20 yoki 08.20 (08.20 nuqtali variant faqat sana bo'lib qolmagan
-    // joylarda qabul qilinadi — pastda findDates bilan tekshiriladi)
-    const COLON_TIME_RE = /\b([01]?\d|2[0-3]):([0-5]\d)\b/g;
-    const DOTTED_TIME_RE = /\b([01]?\d|2[0-3])[.]([0-5]\d)\b/g;
-    // "08.20 - 12.30" kabi nuqtali vaqt juftliklari (sana emas!)
-    const DOTTED_TIME_PAIR_RE = /\b([01]?\d|2[0-3])[.]([0-5]\d)\s*[-–—]\s*([01]?\d|2[0-3])[.]([0-5]\d)\b/g;
-
-    function lookupMonth(word) {
-      const w = String(word || '').toUpperCase().trim();
-      if (!w) return null;
-      if (MONTH_LOOKUP[w]) return MONTH_LOOKUP[w];
-      if (MONTH_LOOKUP[w.slice(0, 3)]) return MONTH_LOOKUP[w.slice(0, 3)];
-      // Oy nomlarining kelishik shakllari (masalan: декабря, октябрь, марта).
-      const matchingKey = Object.keys(MONTH_LOOKUP)
-        .filter(key => key.length >= 3 && (w.startsWith(key) || key.startsWith(w)))
-        .sort((a, b) => b.length - a.length)[0];
-      return matchingKey ? MONTH_LOOKUP[matchingKey] : null;
-    }
-
-    // Matndagi barcha sana bo'laklarini topadi: [{ start, end, text, iso }]
-    function findDates(text) {
-      const t = String(text || '');
-      const out = [];
-      const occupied = [];
-
-      // 1) Vaqtlarni "band" deb belgilaymiz — ular hech qachon sana bo'lib o'qilmaydi
-      let m;
-      DOTTED_TIME_PAIR_RE.lastIndex = 0;
-      while ((m = DOTTED_TIME_PAIR_RE.exec(t)) !== null) {
-        occupied.push([m.index, m.index + m[0].length]);
-      }
-      const timeMarkRe = /\b([01]?\d|2[0-3]):([0-5]\d)\b/g;
-      while ((m = timeMarkRe.exec(t)) !== null) {
-        occupied.push([m.index, m.index + m[0].length]);
-      }
-      // "0820-1145" kabi yopishgan vaqtlar
-      const compactTimeRe = /\b([01]\d|2[0-3])([0-5]\d)\s*[-–—]\s*([01]\d|2[0-3])([0-5]\d)\b/g;
-      while ((m = compactTimeRe.exec(t)) !== null) {
-        occupied.push([m.index, m.index + m[0].length]);
-      }
-
-      function overlaps(start, end) {
-        return occupied.some(o => start < o[1] && end > o[0]) || out.some(d => start < d.end && end > d.start);
-      }
-
-      function take(re, toIsoFn) {
-        re.lastIndex = 0;
-        let mm;
-        while ((mm = re.exec(t)) !== null) {
-          const start = mm.index, end = start + mm[0].length;
-          if (overlaps(start, end)) continue;
-          const iso = toIsoFn(mm);
-          if (!iso) continue;
-          out.push({ start: start, end: end, text: mm[0], iso: iso });
-        }
-      }
-
-      // 2026-12-12
-      take(/\b(\d{4})[.\/-](\d{1,2})[.\/-](\d{1,2})\b/g,
-        mm => (+mm[2] >= 1 && +mm[2] <= 12 && +mm[3] >= 1 && +mm[3] <= 31) ? toIso(+mm[1], +mm[2], +mm[3]) : null);
-      // 12.12.26
-      take(/\b(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})\b/g,
-        mm => (+mm[2] >= 1 && +mm[2] <= 12) ? isoFromParts(+mm[1], +mm[2], +mm[3]) : null);
-      // 12.12
-      take(/\b(\d{1,2})[.\/-](\d{1,2})\b/g,
-        mm => (+mm[2] >= 1 && +mm[2] <= 12 && +mm[1] >= 1 && +mm[1] <= 31) ? isoFromParts(+mm[1], +mm[2], null) : null);
-      // 12 dekabr / 12DEC / 12-dekabrya
-      take(new RegExp('\\b(\\d{1,2})\\s*-?\\s*' + LETTER_WORD, 'gi'),
-        mm => { const mon = lookupMonth(mm[2]); return mon ? isoFromParts(+mm[1], mon, null) : null; });
-      // dekabr 12 / DEC 12
-      take(new RegExp('\\b' + LETTER_WORD + '\\s*(\\d{1,2})\\b', 'gi'),
-        mm => { const mon = lookupMonth(mm[1]); return mon ? isoFromParts(+mm[2], mon, null) : null; });
-
-      return out.sort((a, b) => a.start - b.start);
-    }
-
-    function extractDate(text) {
-      const dates = findDates(text);
-      return dates.length ? dates[0].iso : null;
-    }
-
-    function stripDates(text) {
-      const t = String(text || '');
-      const dates = findDates(t).sort((a, b) => b.start - a.start);
-      let out = t;
-      dates.forEach(d => { out = out.slice(0, d.start) + ' ' + out.slice(d.end); });
-      return out;
-    }
-
-    // Vaqtlar: 08:20, 08.20, 0820-1145. Sana sifatida o'qilgan joylar hisobga olinmaydi.
-    function extractTimes(text, skipDates) {
-      let t = String(text || '');
-      if (skipDates !== false) {
-        // Sana hududlarini bo'sh joy bilan almashtiramiz ("12.12" vaqt deb o'qilmasin)
-        const dates = findDates(t).sort((a, b) => b.start - a.start);
-        dates.forEach(d => { t = t.slice(0, d.start) + ' '.repeat(d.end - d.start) + t.slice(d.end); });
-      }
-      const marks = [];
-      let m;
-      COLON_TIME_RE.lastIndex = 0;
-      while ((m = COLON_TIME_RE.exec(t)) !== null) {
-        marks.push({ at: m.index, value: String(+m[1]).padStart(2, '0') + ':' + m[2] });
-      }
-      if (marks.length < 2) {
-        // Nuqtali vaqtlar (08.20) — faqat sana bo'lib qolmaganlari qo'shiladi
-        DOTTED_TIME_RE.lastIndex = 0;
-        while ((m = DOTTED_TIME_RE.exec(t)) !== null) {
-          if (marks.some(x => x.at === m.index)) continue;
-          marks.push({ at: m.index, value: String(+m[1]).padStart(2, '0') + ':' + m[2] });
-        }
-      }
-      if (!marks.length) {
-        const compact = t.match(/\b([01]\d|2[0-3])([0-5]\d)\s*[-–—]\s*([01]\d|2[0-3])([0-5]\d)\b/);
-        if (compact) return [compact[1] + ':' + compact[2], compact[3] + ':' + compact[4]];
-      }
-      return marks.sort((a, b) => a.at - b.at).map(x => x.value);
-    }
-
-    // Shahar kodlari: TAS/MED/JED/NMA va shahar nomlari (o'zbek/rus/ingliz)
-    function extractCityCodes(text) {
-      const raw = String(text || '');
-      const matches = [];
-      const add = (code, at) => {
-        if (code) matches.push({ code, at });
-      };
-
-      // Shahar nomlari, jumladan ko'p so'zli nomlar: Toshkent, Abu Dhabi, Riyadh.
-      raw.replace(/[.,!?;:()\-–—\/\\]/g, ' ').split(/\s+/).filter(Boolean).forEach((word, index) => {
-        const cleaned = word.replace(/[‘’ʻʼ']/g, '');
-        const lowerWord = cleaned.toLowerCase();
-        const multiWordPrefix = Object.values(CITY_ALIASES).some(aliases => aliases.some(alias => alias.toLowerCase().split(/\s+/)[0] === lowerWord && alias.includes(' ')));
-        const code = multiWordPrefix ? null : normalizeCity(cleaned);
-        if (code && /^[A-Za-zА-Яа-яЎўҒғҚқҲҳ]{3,}$/.test(cleaned)) {
-          const at = raw.toLowerCase().indexOf(word.toLowerCase());
-          add(code, at < 0 ? index : at);
-        }
-      });
-      Object.keys(CITY_ALIASES).forEach(code => CITY_ALIASES[code].filter(alias => alias.includes(' ')).forEach(alias => {
-        const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const re = new RegExp('(^|[^A-Za-zА-Яа-яЎўҒғҚқҲҳ])' + escaped + '(?=$|[^A-Za-zА-Яа-яЎўҒғҚқҲҳ])', 'ig');
-        let match;
-        while ((match = re.exec(raw)) !== null) add(code, match.index + match[1].length);
-      }));
-
-      // 3 harfli IATA kodlari (boshqa airport kodlari ham avtomatik taniladi).
-      let m;
-      const codeRe = /\b([A-Z]{3})\b/g;
-      const rawLower = raw.toLowerCase();
-      while ((m = codeRe.exec(raw.toUpperCase())) !== null) {
-        const beginsMultiwordCity = Object.values(CITY_ALIASES).some(aliases => aliases.some(alias =>
-          alias.includes(' ') && rawLower.slice(m.index).startsWith(alias.toLowerCase())
-        ));
-        if (!beginsMultiwordCity) add(m[1], m.index);
-      }
-      matches.sort((a, b) => a.at - b.at);
-      return matches.reduce((codes, item) => {
-        if (!codes.includes(item.code)) codes.push(item.code);
-        return codes;
-      }, []);
-    }
-
-    // Reys raqami: HY338, C6-332, 9S 501, KC902
-    function extractCarrier(text) {
-      const t = String(text || '').replace(/\s+/g, ' ');
-      const m = t.match(/\b((?:[A-Z]{2}|[A-Z]\d|\d[A-Z])\s?-?\s?\d{2,4})\b/);
-      if (!m) return '';
-      const value = m[1].replace(/\s+/g, '');
-      if (/^\d{1,2}[.\/-]\d{1,2}$/.test(value)) return '';
-      return value;
-    }
-
-    // Narx: "Kassa 270", "265$", "$265", "265 USD", "kassa: 265$"
-    function extractPrice(text) {
-      const t = String(text || '');
-      let m = t.match(/(?:kassa|касса|narx|цена)\s*[:=]?\s*(\d{2,5})/i);
-      if (m) return +m[1];
-      m = t.match(/(\d{2,5})\s*(?:\$|usd|у\.?е\.?|доллар|долл)/i);
-      if (m) return +m[1];
-      m = t.match(/(?:\$|usd)\s*(\d{2,5})/i);
-      if (m) return +m[1];
-      // Yalang'och sonlar — vaqt, sana va reys raqamlarini chiqarib tashlaymiz
-      const cleaned = stripDates(t)
-        .replace(/\b([01]?\d|2[0-3])[:.][0-5]\d\b/g, ' ')
-        .replace(/\b(?:[A-Z]{2}|[A-Z]\d|\d[A-Z])\s?-?\s?\d{2,4}\b/gi, ' ')
-        .replace(/\b\d{1,2}\s*(?:joy|мест|seat)\b/gi, ' ');
-      const nums = (cleaned.match(/\b\d{2,5}\b/g) || []).map(Number).filter(n => n >= 50 && n <= 5000);
-      if (nums.length) return nums[nums.length - 1];
-      return 0;
-    }
-
-    // Joylar: "12 joy", "(8 joy)", "joy 12", "12 мест", "мест 10"
-    function extractSeats(text) {
-      const t = String(text || '');
-      const WORD = '(?:joy(?:lar)?|jo(?:y)?|o\'?rin|мест(?:о|a)?|mest|seat(?:s)?|сид)';
-      const valid = n => n >= 1 && n <= 200;
-      // 1) So'z oldin kelgan holat: "joy 12", "мест 10"
-      let m = t.match(new RegExp(WORD + '\\s*[:=]?\\s*(\\d{1,3})\\b', 'i'));
-      if (m && valid(+m[1])) return +m[1];
-      // 2) E'lonlardagi "19 ta" shakli va so'ng "12 joy" kabi yozuvlar
-      m = t.match(/(\d{1,3})\s*ta\b/i);
-      if (m && valid(+m[1])) return +m[1];
-      m = t.match(new RegExp('(\\d{1,3})\\s*(?:ta\\s*)?' + WORD, 'i'));
-      if (m && valid(+m[1])) return +m[1];
-      return null;
-    }
-
-    // Bagaj: "23kg+8kg" > "23+8" > "20kg" > "20HK"
-    function extractBaggage(text) {
-      const t = String(text || '');
-      let m = t.match(/(\d{1,2})\s*(?:kg|кг)?\s*\+\s*(\d{1,2})\s*(?:kg|кг)\b/i);
-      if (m && +m[1] <= 40 && +m[2] <= 25) return m[1] + 'kg + ' + m[2] + 'kg';
-      m = t.match(/(\d{1,2})\s*(?:kg|кг)\b/i);
-      if (m) return +m[1] + 'kg';
-      m = t.match(/(\d{1,2})\s*(?:hk|hl|кг\s*ручн)\b/i);
-      if (m) return +m[1] + 'kg qo\'l bagaji';
-      return '';
-    }
-
-    function parseFlightsText(text, fallbackPartner, defaultBaggage) {
-      const rawLines = String(text || '').split(/\r?\n/);
-      const result = [];
-      const unknownPartners = new Set();
-      const problems = [];
-      let currentPartner = fallbackPartner && fallbackPartner !== 'AUTO' ? fallbackPartner : '';
-      let currentRoute = '';
-      let currentTripType = 'OW';
-
-      const routeRe = /\b([A-Z]{3})\s*[-–>➔→]\s*([A-Z]{3})\b/;
-
-      // Emoji va maxsus belgilarni olib tashlaymiz ("TAS ✈️ MED" -> "TAS MED")
-      function cleanLine(str) {
-        return String(str || '')
-          .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, ' ')
-          .replace(/\s+/g, ' ')
-          .trim();
-      }
-
-      // Bitta reys segmentini tahlil qiladi. Sana yoki yo'nalish topilmasa null.
-      function buildFlight(segment) {
-        const seg = cleanLine(segment);
-        if (!seg) return null;
-
-        const dateIso = extractDate(seg);
-        if (!dateIso) return null;
-        // Qaytish-kelish narxi bir tomonlama reys narxidan farq qiladi; hozirgi
-        // baza modeli OW reyslarini saqlaydi, shuning uchun RT yozuvini noto'g'ri
-        // ravishda bitta yo'nalish sifatida kiritmaymiz.
-        if (currentTripType === 'RT') return null;
-
-        const noDate = stripDates(seg).replace(/\s+/g, ' ').trim();
-
-        // Yo'nalish
-        let route = '';
-        const routeMatch = noDate.toUpperCase().match(routeRe);
-        if (routeMatch) route = routeMatch[1] + '-' + routeMatch[2];
-        if (!route) {
-          const cities = extractCityCodes(noDate.replace(routeRe, ' '));
-          if (cities.length >= 2) route = cities[0] + '-' + cities[1];
-        }
-        // E'lon formatida yo'nalish ko'pincha alohida sarlavhada beriladi:
-        // "TOSHKENT — MADINA (OW)" dan keyingi qatorlarda faqat sana/vaqt/reys bor.
-        if (!route && currentRoute) route = currentRoute;
-        if (!route) return null; // yo'nalish to'liq bo'lmasa reys hisoblanmaydi
-
-        // Vaqtlar (yo'nalish kodlarini chiqarib tashlaymiz)
-        const noRoute = noDate.replace(routeRe, ' ');
-        const times = extractTimes(noRoute);
-        const dep = times[0] || '';
-        const arr = times[1] || '';
-
-        const carrier = extractCarrier(noRoute) || '—';
-        const price = extractPrice(seg);
-        const seats = extractSeats(seg);
-        const baggage = extractBaggage(seg) || defaultBaggage || '20kg + 7kg';
-
-        const partner = currentPartner || 'NOMA\'LUM';
-        return {
-          id: 'fl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
-          date: dateIso,
-          route,
-          carrier,
-          dep,
-          arr,
-          price,
-          seats: seats == null ? 0 : seats,
-          seatsKnown: seats != null,
-          baggage,
-          partner,
-          verified: isVerifiedPartner(partner)
-        };
-      }
-
-      // Qatorni reys bo'laklariga ajratadi:
-      //  - "|" ";" "•" — aniq ajratgichlar
-      //  - bir qatorda bir nechta sana uchrasa, har bir sana oldidan bo'linadi
-      //    (agar oldingi bo'lakda vaqt yoki yo'nalish bo'lsa)
-      function splitIntoSegments(line) {
-        // "|" ko'pincha sana | vaqt | reys | narx ustunlarini ajratadi.
-        // Bir sanali qatorda shu belgi orqali bo'lmaymiz; ko'p sanali qatorda
-        // esa u hanuz bir qatorda bir nechta reysni ajratib turadi.
-        const hasMultipleDates = findDates(line).length > 1;
-        const chunks = (hasMultipleDates
-          ? String(line || '').split(/\s*(?:\||;|\u2022|\u00b7)\s*/)
-          : String(line || '').split(/\s*(?:;|\u2022|\u00b7)\s*/))
-          .map(c => c.trim())
-          .filter(Boolean);
-        const out = [];
-        chunks.forEach(chunk => {
-          const dates = findDates(chunk);
-          if (dates.length <= 1) { out.push(chunk); return; }
-          let last = 0;
-          for (let i = 1; i < dates.length; i++) {
-            const before = chunk.slice(last, dates[i].start);
-            const hasTime = extractTimes(before).length > 0;
-            const hasRoute = routeRe.test(before.toUpperCase()) || extractCityCodes(before).length > 0;
-            if (!hasTime && !hasRoute) continue;
-            const piece = chunk.slice(last, dates[i].start).trim();
-            if (piece) out.push(piece);
-            last = dates[i].start;
-          }
-          const tail = chunk.slice(last).trim();
-          if (tail) out.push(tail);
-        });
-
-        // Bir xil sanali, lekin yo'nalish/vaqti yo'q bo'lak ("12.12 kassa 265 joy 12")
-        // oldingi reysning davomi hisoblanadi — uni alohida reys qilmaymiz.
-        const merged = [];
-        out.forEach(piece => {
-          const prev = merged[merged.length - 1];
-          const pieceDates = findDates(piece);
-          if (prev && pieceDates.length) {
-            const prevDates = findDates(prev);
-            const sameDate = prevDates.length && prevDates[0].iso === pieceDates[0].iso;
-            const hasRoute = routeRe.test(piece.toUpperCase()) || extractCityCodes(stripDates(piece)).length >= 2;
-            const hasTime = extractTimes(piece, false).length > 0;
-            if (sameDate && !hasRoute && !hasTime) {
-              merged[merged.length - 1] = prev + ' ' + piece;
-              return;
-            }
-          }
-          merged.push(piece);
-        });
-        return merged.filter(Boolean);
-      }
-
-      // Oldingi reysga tegishli "davomi" qatorlar uchun: narx/joy/bagaj to'ldirish
-      function enrichLastFlight(segment) {
-        if (!result.length) return false;
-        const last = result[result.length - 1];
-        if (extractDate(segment)) return false;
-        const seg = segment.replace(/\s+/g, ' ').trim();
-        if (!seg || seg.length > 90) return false;
-        const hasRouteLike = routeRe.test(seg.toUpperCase()) || extractCityCodes(seg).length >= 2;
-        // Yo'nalish ham, sana ham yo'q — demak bu oldingi reysning davomi
-        const hasInfo = /[\$\d]/.test(seg) && (extractPrice(seg) || extractSeats(seg) || extractBaggage(seg));
-        if (hasRouteLike || !hasInfo) return false;
-
-        let changed = false;
-        if (!last.price) {
-          const price = extractPrice(seg);
-          if (price) { last.price = price; changed = true; }
-        }
-        if (!last.seatsKnown) {
-          const seats = extractSeats(seg);
-          if (seats != null) { last.seats = seats; last.seatsKnown = true; changed = true; }
-        }
-        if (!last.dep || !last.arr) {
-          const times = extractTimes(seg);
-          if (times.length) {
-            if (!last.dep) { last.dep = times[0]; changed = true; }
-            if (!last.arr && times[1]) { last.arr = times[1]; changed = true; }
-          }
-        }
-        const bag = extractBaggage(seg);
-        if (bag && (!last.baggage || last.baggage === defaultBaggage)) { last.baggage = bag; changed = true; }
-        return changed;
-      }
-
-      rawLines.forEach(rawLine => {
-        const line = cleanLine(rawLine);
-        if (!line) return;
-
-        const hasDigit = /\d/.test(line);
-        if (/AKTUAL\s+AVIA|CHIPTAL/i.test(line) && !routeRe.test(line.toUpperCase())) return;
-
-        // E'lon sarlavhalari: yo'nalish alohida qatorda, reyslar keyingi qatorda.
-        // "VODIY VA VILOYATLARGA" kabi umumiy sarlavha oldingi yo'nalishni tozalaydi.
-        if (/\b(?:OW|RT)\b/i.test(line)) {
-          currentTripType = /\bRT\b/i.test(line) ? 'RT' : 'OW';
-          const headingRoute = line.toUpperCase().match(routeRe);
-          const headingCities = extractCityCodes(line);
-          currentRoute = headingRoute
-            ? headingRoute[1] + '-' + headingRoute[2]
-            : headingCities.length >= 2 ? headingCities[0] + '-' + headingCities[1] : '';
-          return;
-        }
-        if (currentTripType === 'RT' && hasDigit) {
-          problems.push({ line: line, reason: 'Borish-kelish (RT) hozircha bir tomonlama baza formatiga kiritilmaydi' });
-          return;
-        }
-        if (/VODIY|VILOYAT/i.test(line)) {
-          currentRoute = '';
-          currentTripType = 'OW';
-          return;
-        }
-
-        // Ba'zi postlarda yo'nalish sarlavhasi (Toshkent — Madina) OW belgisisiz yoziladi.
-        if (!hasDigit) {
-          const titleRoute = line.toUpperCase().match(routeRe);
-          const titleCities = extractCityCodes(line);
-          const knownCityCodes = Object.keys(CITY_ALIASES).filter(code => {
-            const aliases = CITY_ALIASES[code];
-            return aliases.some(alias => {
-              const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-              return new RegExp('(^|[^A-Za-zА-Яа-яЎўҒғҚқҲҳ])' + escaped + '(?=$|[^A-Za-zА-Яа-яЎўҒғҚқҲҳ])', 'i').test(line);
-            });
-          });
-          const hasRouteConnector = /[-–—→>/]|\b(?:to|dan|ga|from)\b/i.test(line);
-          if (titleRoute || (titleCities.length >= 2 && (hasRouteConnector || knownCityCodes.length >= 2))) {
-            currentRoute = titleRoute ? titleRoute[1] + '-' + titleRoute[2] : titleCities[0] + '-' + titleCities[1];
-            currentTripType = 'OW';
-            return;
-          }
-        }
-
-        // Egani aniq belgilaydigan satrlar (raqamli telefon/Telegram bo'lsa ham).
-        const ownerLabel = line.match(/^(?:hamkor|reys\s+egasi|egasi|партн[её]р|владелец|рейс\s+эгаси|ҳамкор|эгаси|partner|owner|agent|sotuvchi)\s*[:：-]\s*(.+)$/i);
-        const ownerText = ownerLabel ? ownerLabel[1] : line;
-        const cleanOwner = ownerText
-          .replace(/(?:\+?\d[\d ()-]{6,}\d)/g, ' ')
-          .replace(/@[\w.]+/g, ' ')
-          .replace(/\b(?:tel|telefon|phone|telegram|tg)\s*[:：]?/gi, ' ')
-          .replace(/[|•,;]+/g, ' ')
-          .replace(/\s+/g, ' ').trim();
-        const ownerWords = cleanOwner.split(/\s+/).filter(Boolean);
-        const hasCityWord = ownerWords.some(w => Object.keys(CITY_ALIASES).some(code => CITY_ALIASES[code].some(alias => alias === w.toLowerCase())));
-        const ownerStopWords = /\b(?:JOY|JOYLAR|BAGAJ|NARX|SANA|ESLATMA|KASSA|REYS|FLIGHT|NARXLAR|AKTUAL|BILET|CHIPTA|TOSHKENT|MADINA|MEDINA)\b/i;
-        const looksLikeFlight = findDates(line).length > 0 || extractTimes(line).length > 0 || routeRe.test(line.toUpperCase());
-        const validOwner = ownerWords.length >= 1 && ownerWords.length <= 5 && cleanOwner.length >= 2 && cleanOwner.length <= 70 &&
-          !hasCityWord && !ownerStopWords.test(cleanOwner) && !looksLikeFlight && !/\d/.test(cleanOwner);
-        if ((ownerLabel && validOwner) || (line.length >= 3 && line.length <= 100 && validOwner && !/^(?:JOY|JOYLAR|BAGAJ|NARX|SANA|ESLATMA|KASSA|REYS|FLIGHT|TEL|NARXLAR)$/i.test(cleanOwner))) {
-          currentPartner = resolvePartnerName(cleanOwner.replace(/[:•\-–—]+$/g, ''));
-          if (!isVerifiedPartner(currentPartner)) unknownPartners.add(currentPartner);
-          return;
-        }
-
-        // Qatorda yo'nalish ham, vaqt ham yo'q, sana esa oldingi reys sanasi bilan
-        // bir xil bo'lsa — bu oldingi reysning davomi ("12.12 kassa 265 joy 12").
-        const lineDates = findDates(line);
-        if (lineDates.length && result.length) {
-          const lastFlight = result[result.length - 1];
-          const restOfLine = cleanLine(stripDates(line));
-          const restHasRoute = routeRe.test(restOfLine.toUpperCase()) || extractCityCodes(restOfLine).length >= 2;
-          const restHasTime = extractTimes(restOfLine).length > 0;
-          const sameDate = lineDates.every(d => d.iso === lastFlight.date);
-          if (sameDate && !restHasRoute && !restHasTime && restOfLine) {
-            enrichLastFlight(restOfLine); // narx/joy/bagaj bo'lsa to'ldiradi
-            return; // baribir bu qator oldingi reysning davomi
-          }
-        }
-
-        splitIntoSegments(line).forEach(rawSegment => {
-          const segment = cleanLine(rawSegment);
-          if (!segment) return;
-          const flight = buildFlight(segment);
-          if (flight) { result.push(flight); return; }
-          if (enrichLastFlight(segment)) return;
-          const lettersOnly = stripDates(segment).replace(/[^A-Za-zА-Яа-яЎўҒғҚқҲҳ]/g, '');
-          if (/\d/.test(segment) && lettersOnly.length >= 3) {
-            let reason = 'format tanilmadi';
-            if (!extractDate(segment)) reason = 'sana topilmadi';
-            else if (!extractCityCodes(stripDates(segment)).length && !routeRe.test(stripDates(segment).toUpperCase())) {
-              reason = 'yo\'nalish (TAS/MED/JED yoki shahar nomi) topilmadi';
-            }
-            problems.push({ line: segment, reason: reason });
-          }
-        });
-      });
-
+    function normalizeItem(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const quantity = Math.max(0, Math.floor(Number(raw.quantity) || 0));
+      const price = Math.max(0, Number(raw.price) || 0);
       return {
-        flights: result,
-        skipped: problems.length,
-        problems: problems,
-        unknownPartners: Array.from(unknownPartners)
+        id: raw.id ? String(raw.id) : uid(),
+        name: String(raw.name || '').trim() || 'Nomsiz tovar',
+        category: CATEGORIES.indexOf(raw.category) >= 0 ? raw.category : 'Boshqa',
+        quantity: quantity,
+        price: price,
+        favorite: Boolean(raw.favorite),
+        inStock: typeof raw.inStock === 'boolean' ? raw.inStock : quantity > 0,
+        createdAt: raw.createdAt || new Date().toISOString()
       };
     }
 
-    // Foydalanuvchiga tushunilmagan qatorlar haqida tushunarli xabar
-    function reportParseProblems(problems) {
-      if (!problems || !problems.length) return;
-      const preview = problems.slice(0, 3).map(p => '• "' + p.line.slice(0, 60) + '" — ' + p.reason).join('\n');
-      const more = problems.length > 3 ? '\n... yana ' + (problems.length - 3) + ' qator' : '';
-      console.warn('Tushunilmagan qatorlar:', problems);
-      toast('Ba\'zi qatorlar tushunilmadi:\n' + preview + more, 'warn');
+    function saveItems() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch (err) {
+        toast('Saqlashda xatolik: xotira to\'lgan bo\'lishi mumkin', 'error');
+      }
+    }
+
+    function loadItems() {
+      let raw = null;
+      try {
+        raw = localStorage.getItem(STORAGE_KEY);
+      } catch (err) {
+        raw = null;
+      }
+
+      if (raw === null) {
+        // Birinchi tashrif — namuna tovarlar bilan tanishtiramiz.
+        items = sampleItems();
+        saveItems();
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(raw);
+        items = Array.isArray(parsed) ? parsed.map(normalizeItem).filter(Boolean) : [];
+      } catch (err) {
+        items = sampleItems();
+        saveItems();
+      }
+    }
+
+    // ==================== HISOB-KITOB ====================
+    function totalStockValue() {
+      return items.reduce((sum, item) => sum + item.quantity * item.price, 0);
+    }
+
+    function totalQuantity() {
+      return items.reduce((sum, item) => sum + item.quantity, 0);
+    }
+
+    function getFilteredItems() {
+      const query = state.search.trim().toLowerCase();
+
+      const list = items.filter((item) => {
+        if (query && !((item.name + ' ' + item.category).toLowerCase().includes(query))) return false;
+        if (state.category !== 'all' && item.category !== state.category) return false;
+        if (state.favoritesOnly && !item.favorite) return false;
+        if (state.inStockOnly && !item.inStock) return false;
+        return true;
+      });
+
+      const sorters = {
+        newest: (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
+        name: (a, b) => a.name.localeCompare(b.name, 'uz'),
+        qty: (a, b) => b.quantity - a.quantity,
+        price: (a, b) => b.price - a.price
+      };
+
+      return list.sort(sorters[state.sortBy] || sorters.newest);
     }
 
     // ==================== RENDER ====================
-    function getSellingPrice(flight) {
-      return Math.round(flight.price + Number(state.markup || 0));
+    function renderStats() {
+      $('stat-total').textContent = items.length;
+      $('stat-fav').textContent = items.filter((item) => item.favorite).length;
+      $('stat-cats').textContent = new Set(items.map((item) => item.category)).size;
+      $('stat-stock').textContent = totalQuantity();
+      $('stat-value').textContent = money(totalStockValue());
+      $('header-count').textContent = items.length;
+      $('header-value').textContent = money(totalStockValue());
+      $('last-updated').textContent = 'Yangilangan: ' + new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
     }
 
-    function flightSearchText(flight) {
-      const dateParts = String(flight.date || '').split('-');
-      const monthIndex = Number(dateParts[1]) - 1;
-      const day = Number(dateParts[2]);
-      const routeCodes = String(flight.route || '').split('-');
-      const routeWords = routeCodes.flatMap(code => {
-        const aliases = CITY_ALIASES[code] || [];
-        return [code].concat(aliases);
-      });
-      const dateWords = [flight.date, formatDate(flight.date), day + '.' + dateParts[1], day + ' ' + (UZ_MONTHS[monthIndex] || ''), ENG_MONTHS[monthIndex] || ''];
-      const carrierCompact = String(flight.carrier || '').replace(/[^a-z0-9]/gi, '');
-      return normalizeSearchText([
-        flight.route, routeLabel(flight.route), routeWords.join(' '), flight.carrier, carrierCompact, flight.partner,
-        flight.dep, flight.arr, flight.baggage, flight.price, getSellingPrice(flight), flight.seats,
-        flight.seatsKnown ? 'seat seats joy joylar' : '', dateWords.join(' ')
-      ].join(' '));
-    }
+    function itemCard(item) {
+      const isFav = item.favorite;
+      const isInStock = item.inStock;
 
-    function matchesFlightSearch(flight, query) {
-      const normalizedQuery = normalizeSearchText(query);
-      if (!normalizedQuery) return true;
-      const seatQuery = normalizedQuery.match(/(?:seat|seats|joy|joylar)\s+(\d+)|(\d+)\s+(?:seat|seats|joy|joylar)\b/);
-      if (seatQuery) {
-        const requestedSeats = Number(seatQuery[1] || seatQuery[2]);
-        if (!flight.seatsKnown || Number(flight.seats) !== requestedSeats) return false;
-        const remaining = normalizedQuery.replace(seatQuery[0], '').trim();
-        return remaining ? matchesFlightSearch(flight, remaining) : true;
-      }
-      const haystack = flightSearchText(flight);
-      if (haystack.includes(normalizedQuery)) return true;
-      const hayTokens = haystack.split(' ').filter(Boolean);
-      return normalizedQuery.split(' ').filter(Boolean).every(term => hayTokens.some(token =>
-        token.startsWith(term) || (term.length >= 5 && searchDistance(term, token) <= (term.length >= 8 ? 2 : 1))
-      ));
-    }
-
-    function filteredFlights() {
-      let list = state.flights.slice();
-
-      if (state.strictWhitelist) list = list.filter(f => isVerifiedPartner(f.partner));
-
-      if (state.route !== 'ALL') list = list.filter(f => f.route === state.route);
-
-      if (state.partnerFilter !== 'ALL') {
-        list = list.filter(f => normalizeName(f.partner) === normalizeName(state.partnerFilter));
-      }
-
-      const q = String(state.query || '').trim();
-      if (q) list = list.filter(f => matchesFlightSearch(f, q));
-
-      const df = String(state.dateFilter || '').trim();
-      if (df) {
-        const needle = df.replace(/\s/g, '');
-        list = list.filter(f => formatDate(f.date).indexOf(needle) >= 0 || f.date.indexOf(needle) >= 0);
-      }
-
-      if (state.sortBy === 'price-asc') list.sort((a, b) => getSellingPrice(a) - getSellingPrice(b));
-      else if (state.sortBy === 'seats-desc') list.sort((a, b) => (b.seats || 0) - (a.seats || 0));
-      else list.sort((a, b) => (a.date + (a.dep || '')).localeCompare(b.date + (b.dep || '')));
-
-      return list;
-    }
-
-    function renderFlights() {
-      const container = $('flights-container');
-      if (!container) return;
-
-      const list = filteredFlights();
-
-      // Filter inputlarini statedan sinxronlash
-      if ($('filter-search') && $('filter-search').value !== state.query) $('filter-search').value = state.query;
-      if ($('filter-date') && $('filter-date').value !== state.dateFilter) $('filter-date').value = state.dateFilter;
-      if ($('passenger-count') && String($('passenger-count').value) !== String(state.passengers)) $('passenger-count').value = state.passengers;
-
-      // Counters
-      $('visible-flights-count').textContent = list.length;
-      $('header-flight-count').textContent = state.flights.length;
-      $('header-last-updated').textContent = 'Yangilangan: ' + new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
-
-      const hiddenByWhitelist = state.flights.filter(f => !isVerifiedPartner(f.partner)).length;
-      const warnPill = $('unverified-warning-pill');
-      if (warnPill) {
-        if (state.strictWhitelist && hiddenByWhitelist > 0) {
-          warnPill.classList.remove('hidden');
-          warnPill.classList.add('flex');
-          $('unverified-count').textContent = hiddenByWhitelist;
-        } else {
-          warnPill.classList.add('hidden');
-          warnPill.classList.remove('flex');
-        }
-      }
-
-      if (!list.length) {
-        container.innerHTML =
-          '<div class="bg-slate-900/60 border border-dashed border-slate-700 rounded-2xl p-10 text-center">' +
-          '<div class="text-3xl mb-2">🛬</div>' +
-          '<p class="text-sm font-bold text-slate-200">Mos reys topilmadi</p>' +
-          '<p class="text-xs text-slate-400 mt-1">Filtrlarni tozalang yoki "Aktual Baza Yuklash" bo\'limidan yangi bazani qo\'shing.</p>' +
-          '</div>';
-        updateSelectedFlightMeta();
-        return;
-      }
-
-      container.innerHTML = list.map(f => {
-        const selling = getSellingPrice(f);
-        const days = daysUntil(f.date);
-        const verified = isVerifiedPartner(f.partner);
-        const selected = state.selectedFlightId === f.id;
-
-        let dateBadge = '';
-        if (days === 0) dateBadge = '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">BUGUN</span>';
-        else if (days === 1) dateBadge = '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">ERTAGA</span>';
-        else if (days > 1 && days <= 7) dateBadge = '<span class="px-1.5 py-0.5 rounded bg-slate-700/70 text-slate-300 text-[10px] font-bold">' + days + ' kun</span>';
-
-        const seatsBadge = !f.seatsKnown || f.seats === 0
-          ? '<span class="text-slate-500">—</span>'
-          : f.seats <= 3
-            ? '<span class="text-rose-400 font-bold">' + f.seats + ' joy (kam!)</span>'
-            : '<span class="text-emerald-400 font-bold">' + f.seats + ' joy</span>';
-
-        return '' +
-          '<div class="bg-slate-900 border rounded-2xl p-3.5 sm:p-4 transition-all ' +
-          (selected ? 'border-emerald-500 ring-1 ring-emerald-500/40' : 'border-slate-800 hover:border-slate-700') + '">' +
-            '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
-              '<div class="flex items-start gap-3 min-w-0">' +
-                '<div class="w-11 h-11 rounded-xl bg-slate-950 border border-slate-800 flex flex-col items-center justify-center shrink-0">' +
-                  '<span class="text-[10px] uppercase text-slate-500 font-bold leading-none">' + String(f.date).slice(5, 7) + '</span>' +
-                  '<span class="text-sm font-extrabold text-white leading-tight">' + String(f.date).slice(8, 10) + '</span>' +
-                '</div>' +
-                '<div class="min-w-0">' +
-                  '<div class="flex flex-wrap items-center gap-2">' +
-                    '<span class="text-sm sm:text-base font-extrabold text-white tracking-tight">' + escapeHtml(routeLabel(f.route)) + '</span>' +
-                    '<span class="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">' + escapeHtml(f.carrier) + '</span>' +
-                    dateBadge +
-                  '</div>' +
-                  '<div class="text-xs text-slate-400 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">' +
-                    '<span>📅 ' + formatDate(f.date) + '</span>' +
-                    '<span>🕓 ' + escapeHtml(f.dep || '—') + ' → ' + escapeHtml(f.arr || '—') + '</span>' +
-                    '<span>🧳 ' + escapeHtml(f.baggage) + '</span>' +
-                    '<span>💺 ' + seatsBadge + '</span>' +
-                  '</div>' +
-                  '<div class="text-[11px] mt-1.5 flex items-center gap-1.5">' +
-                    (verified
-                      ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">✔ ' + escapeHtml(f.partner) + '</span>'
-                      : '<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30 font-semibold">⚠ Tasdiqlanmagan: ' + escapeHtml(f.partner) + '</span>') +
-                  '</div>' +
-                '</div>' +
-              '</div>' +
-              '<div class="flex sm:flex-col items-end justify-between gap-2 shrink-0">' +
-                '<div class="text-right">' +
-                  '<div class="text-lg font-extrabold text-white tabular-nums">$' + selling + '</div>' +
-                  '<div class="text-[10px] text-slate-500">kishi boshiga</div>' +
-                  '<div class="text-[11px] text-emerald-400 font-semibold tabular-nums">' + state.passengers + ' kishi: $' + (selling * state.passengers) + '</div>' +
-                '</div>' +
-                '<div class="flex items-center gap-1.5">' +
-                  '<button onclick="selectFlight(\'' + f.id + '\')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all whitespace-nowrap">Javob tayyorlash</button>' +
-                  '<button onclick="deleteFlight(\'' + f.id + '\')" title="O\'chirish" class="px-2 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-900/70 text-slate-400 hover:text-rose-300 border border-slate-700 text-xs transition-all">✕</button>' +
-                '</div>' +
-              '</div>' +
+      return '' +
+        '<article class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3 hover:border-slate-700 transition-all">' +
+          '<div class="flex items-start justify-between gap-3">' +
+            '<div class="min-w-0">' +
+              '<span class="inline-flex px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">' + escapeHtml(item.category) + '</span>' +
+              '<h3 class="mt-1.5 text-sm font-bold text-white leading-snug break-words">' + escapeHtml(item.name) + '</h3>' +
             '</div>' +
-          '</div>';
-      }).join('');
-
-      updateSelectedFlightMeta();
-      if (state.scope === 'channel') generateChannelPost();
-    }
-
-    function refreshPartnerSelects() {
-      const filter = $('filter-partner');
-      if (filter) {
-        const current = state.partnerFilter;
-        filter.innerHTML = '<option value="ALL">Barcha hamkorlar</option>' +
-          state.partners.map(p => '<option value="' + escapeHtml(p) + '">' + escapeHtml(p) + '</option>').join('');
-        filter.value = state.partners.indexOf(current) >= 0 ? current : 'ALL';
-        state.partnerFilter = filter.value;
-      }
-
-      const fallback = $('upload-fallback-partner');
-      if (fallback) {
-        const current = fallback.value;
-        fallback.innerHTML = '<option value="AUTO">Avtomatik aniqlash (Matn ichidan)</option>' +
-          state.partners.map(p => '<option value="' + escapeHtml(p) + '">' + escapeHtml(p) + '</option>').join('');
-        if (Array.from(fallback.options).some(o => o.value === current)) fallback.value = current;
-      }
-
-      const badgeList = $('upload-partners-badge-list');
-      if (badgeList) {
-        badgeList.innerHTML = state.partners.map(p =>
-          '<span class="px-2 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-semibold text-emerald-300">' + escapeHtml(p) + '</span>'
-        ).join('');
-      }
-
-      const lockLabel = $('strict-lock-label');
-      if (lockLabel) lockLabel.textContent = state.partners.length + ' Hamkor: ' + (state.strictWhitelist ? 'QULFLANGAN' : 'OCHIQ');
-
-      renderSettingsPartners();
-    }
-
-    function renderSettingsPartners() {
-      const list = $('settings-partners-list');
-      if (!list) return;
-      if (!state.partners.length) {
-        list.innerHTML = '<p class="text-xs text-slate-500 py-4 text-center">Ro\'yxat bo\'sh. Yangi hamkor qo\'shing.</p>';
-        return;
-      }
-      list.innerHTML = state.partners.map((p, i) =>
-        '<div class="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">' +
-          '<div class="flex items-center gap-2 min-w-0">' +
-            '<span class="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-300 text-[11px] font-bold flex items-center justify-center shrink-0">' + (i + 1) + '</span>' +
-            '<span class="text-sm text-slate-200 font-semibold truncate">' + escapeHtml(p) + '</span>' +
+            '<button type="button" data-action="favorite" data-id="' + escapeHtml(item.id) + '" aria-label="Sevimlilarga qo\'shish" title="Sevimlilar" ' +
+              'class="w-8 h-8 shrink-0 rounded-lg border flex items-center justify-center text-lg leading-none transition-all ' +
+              (isFav
+                ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                : 'bg-slate-950 border-slate-800 text-slate-500 hover:text-amber-300 hover:border-amber-500/40') + '">' +
+              (isFav ? '★' : '☆') +
+            '</button>' +
           '</div>' +
-          '<button onclick="removePartner(' + i + ')" class="text-xs text-slate-500 hover:text-rose-400 px-2 py-1 rounded-lg hover:bg-rose-950/40 transition-colors">O\'chirish</button>' +
-        '</div>'
-      ).join('');
+
+          '<div class="grid grid-cols-3 gap-2">' +
+            '<div class="rounded-xl bg-slate-950 border border-slate-800 px-2.5 py-2 min-w-0">' +
+              '<p class="text-[10px] text-slate-500 font-semibold uppercase">Narx</p>' +
+              '<p class="text-sm font-extrabold text-white tabular-nums truncate">' + money(item.price) + '</p>' +
+            '</div>' +
+            '<div class="rounded-xl bg-slate-950 border border-slate-800 px-2.5 py-2 min-w-0">' +
+              '<p class="text-[10px] text-slate-500 font-semibold uppercase">Miqdor</p>' +
+              '<p class="text-sm font-extrabold text-white tabular-nums truncate">' + item.quantity + ' <span class="text-[10px] font-semibold text-slate-500">dona</span></p>' +
+            '</div>' +
+            '<div class="rounded-xl bg-slate-950 border border-slate-800 px-2.5 py-2 min-w-0">' +
+              '<p class="text-[10px] text-slate-500 font-semibold uppercase">Holat</p>' +
+              '<span class="inline-flex px-1.5 py-0.5 mt-0.5 rounded-md text-[10px] font-bold ' +
+                (isInStock ? 'bg-emerald-500/10 text-emerald-300' : 'bg-rose-500/10 text-rose-300') + '">' +
+                (isInStock ? 'Mavjud' : 'Tugagan') +
+              '</span>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="flex items-center gap-2 mt-auto">' +
+            '<div class="flex items-center bg-slate-950 border border-slate-800 rounded-xl overflow-hidden">' +
+              '<button type="button" data-action="dec" data-id="' + escapeHtml(item.id) + '" aria-label="Kamaytirish" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-200 font-bold transition-colors">−</button>' +
+              '<span class="px-3 text-sm font-extrabold text-emerald-400 tabular-nums min-w-[2.5rem] text-center">' + item.quantity + '</span>' +
+              '<button type="button" data-action="inc" data-id="' + escapeHtml(item.id) + '" aria-label="Ko\'paytirish" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-200 font-bold transition-colors">+</button>' +
+            '</div>' +
+            '<button type="button" data-action="stock" data-id="' + escapeHtml(item.id) + '" class="flex-1 min-w-0 px-2 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-bold transition-all truncate">' +
+              (isInStock ? 'Tugadi deb belgilash' : 'Mavjud deb belgilash') +
+            '</button>' +
+            '<button type="button" data-action="delete" data-id="' + escapeHtml(item.id) + '" aria-label="O\'chirish" title="O\'chirish" class="w-8 h-8 shrink-0 rounded-xl bg-slate-950 hover:bg-rose-900/60 border border-slate-800 hover:border-rose-500/40 text-slate-500 hover:text-rose-300 text-xs transition-all">✕</button>' +
+          '</div>' +
+        '</article>';
     }
 
-    // ==================== TAB / FILTR / KONTROLLAR ====================
-    function switchTab(tabName) {
-      ['search', 'upload', 'channel', 'settings'].forEach(t => {
-        const view = $('view-' + t);
-        if (view) view.classList.add('hidden');
-        const btn = $('tab-btn-' + t);
-        if (btn) {
-          btn.classList.remove('bg-emerald-600', 'text-white', 'shadow');
-          btn.classList.add('text-slate-400');
-        }
-      });
-
-      const activeView = $('view-' + tabName);
-      if (activeView) activeView.classList.remove('hidden');
-      const activeBtn = $('tab-btn-' + tabName);
-      if (activeBtn) {
-        activeBtn.classList.add('bg-emerald-600', 'text-white', 'shadow');
-        activeBtn.classList.remove('text-slate-400');
-      }
-
-      state.scope = tabName === 'channel' ? 'channel' : 'client';
-      if (tabName === 'channel') generateChannelPost();
-      if (tabName === 'settings') { syncAgencyInputs(); refreshPartnerSelects(); }
-      if (tabName === 'upload') refreshPartnerSelects();
+    function emptyCard(icon, title, text) {
+      return '' +
+        '<div class="col-span-full bg-slate-900/60 border border-dashed border-slate-700 rounded-2xl p-10 text-center">' +
+          '<div class="text-3xl mb-2">' + icon + '</div>' +
+          '<p class="text-sm font-bold text-slate-200">' + title + '</p>' +
+          '<p class="text-xs text-slate-400 mt-1">' + text + '</p>' +
+        '</div>';
     }
 
-    function setRouteFilter(route) {
-      state.route = route;
-      document.querySelectorAll('.route-pill').forEach(btn => {
-        const isActive = btn.getAttribute('data-route') === route;
-        btn.className = 'route-pill px-3 py-1.5 rounded-xl text-xs font-bold transition-all ' +
-          (isActive ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700');
-      });
-      renderFlights();
+    function syncFilterPills() {
+      const activeClass = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-emerald-600 border-emerald-500 text-white shadow-md shadow-emerald-950/40';
+      const idleClass = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-slate-950 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700';
+
+      $('favorites-filter').className = state.favoritesOnly ? activeClass : idleClass;
+      $('stock-filter').className = state.inStockOnly ? activeClass : idleClass;
     }
 
-    function clearFilters() {
-      state.route = 'ALL';
-      state.query = '';
-      state.dateFilter = '';
-      state.partnerFilter = 'ALL';
-      state.passengers = 1;
-      $('client-request-input').value = '';
-      $('filter-search').value = '';
-      $('filter-date').value = '';
-      $('passenger-count').value = 1;
-      if ($('filter-partner')) $('filter-partner').value = 'ALL';
-      $('ai-parse-status').classList.add('hidden');
-      setRouteFilter('ALL');
-      toast('Filtrlар tozalandi', 'info');
-    }
+    function render() {
+      const list = getFilteredItems();
+      const grid = $('items-grid');
 
-    function changePassengers(delta) {
-      const input = $('passenger-count');
-      let val = parseInt(input.value, 10);
-      if (isNaN(val)) val = 1;
-      val = Math.min(50, Math.max(1, val + delta));
-      input.value = val;
-      state.passengers = val;
-      renderFlights();
-      buildReplyText();
-    }
+      renderStats();
+      syncFilterPills();
 
-    function setMarkup(value) {
-      state.markup = Math.max(0, Number(value) || 0);
-      $('custom-markup-input').value = state.markup;
-      ['15', '20'].forEach(v => {
-        const btn = $('markup-btn-' + v);
-        if (!btn) return;
-        const active = Number(v) === state.markup;
-        btn.className = 'flex-1 py-1 rounded-lg text-xs font-bold transition-all ' + (active ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white');
-      });
-      renderFlights();
-      buildReplyText();
-      generateChannelPost();
-    }
-
-    function setCustomMarkup(value) {
-      state.markup = Math.max(0, Math.min(500, Number(value) || 0));
-      ['15', '20'].forEach(v => {
-        const btn = $('markup-btn-' + v);
-        if (!btn) return;
-        const active = Number(v) === state.markup;
-        btn.className = 'flex-1 py-1 rounded-lg text-xs font-bold transition-all ' + (active ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white');
-      });
-      renderFlights();
-      buildReplyText();
-      generateChannelPost();
-    }
-
-    function toggleStrictWhitelist() {
-      state.strictWhitelist = !state.strictWhitelist;
-      const btn = $('strict-lock-btn');
-      const icon = $('strict-lock-icon');
-      if (state.strictWhitelist) {
-        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-emerald-950/80 border-emerald-500/50 text-emerald-300 hover:bg-emerald-900/80';
-        if (icon) icon.setAttribute('class', 'w-3.5 h-3.5 text-emerald-400');
-        toast('Qat\'iy rejim: faqat tasdiqlangan hamkorlar ko\'rinadi', 'info');
-      } else {
-        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-amber-950/80 border-amber-500/50 text-amber-300 hover:bg-amber-900/80';
-        if (icon) icon.setAttribute('class', 'w-3.5 h-3.5 text-amber-400');
-        toast('Ochiq rejim: tasdiqlanmagan hamkorlar ham ko\'rinadi', 'warn');
-      }
-      refreshPartnerSelects();
-      renderFlights();
-    }
-
-    function deleteFlight(id) {
-      state.flights = state.flights.filter(f => f.id !== id);
-      if (state.selectedFlightId === id) {
-        state.selectedFlightId = null;
-        $('client-reply-textarea').value = '';
-        $('copy-partner-btn').disabled = true;
-      }
-      saveFlights();
-      renderFlights();
-      toast('Reys o\'chirildi', 'info');
-    }
-
-    // ==================== SO'ROVNI TAHLIL QILISH ====================
-    function normalizeCity(word) {
-      const w = String(word || '').toLowerCase().trim().replace(/[‘’ʻʼ']/g, '');
-      if (!w) return null;
-      for (const code in CITY_ALIASES) {
-        if (CITY_ALIASES[code].some(a => a === w || w.indexOf(a) === 0)) return code;
-      }
-      const up = String(word || '').toUpperCase();
-      if (/^[A-Z]{3}$/.test(up)) return up;
-      return null;
-    }
-
-    function analyzeClientText(value) {
-      const text = String(value || '');
-
-      const found = { route: null, date: null, pax: null };
-
-      // Shaharlar
-      const words = text.toLowerCase().replace(/[.,!?;:]/g, ' ').split(/\s+/).filter(Boolean);
-      const cities = [];
-      words.forEach(w => {
-        const code = normalizeCity(w);
-        if (code && cities.indexOf(code) < 0) cities.push(code);
-      });
-      if (cities.length >= 2) found.route = cities[0] + '-' + cities[1];
-      else if (cities.length === 1) found.route = cities[0];
-
-      // Sana: 12.12 / 12 dekabr
-      const dateNum = text.match(/\b(\d{1,2})[.\/-](\d{1,2})(?:[.\/-](\d{2,4}))?\b/);
-      if (dateNum) {
-        found.date = ('0' + dateNum[2]).slice(-2) + '.' + ('0' + dateNum[1]).slice(-2);
-      } else {
-        for (let i = 0; i < UZ_MONTHS.length; i++) {
-          const month = UZ_MONTHS[i];
-          const re = new RegExp('(\\d{1,2})\\s*[- ]?\\s*' + month, 'i');
-          const m = text.match(re);
-          if (m) { found.date = ('0' + (i + 1)).slice(-2) + '.' + ('0' + m[1]).slice(-2); break; }
-        }
-      }
-
-      // Yo'lovchilar
-      const paxMatch = text.match(/(\d{1,2})\s*(?:kishi|киши|пассажир|pax|odam|человек)/i);
-      if (paxMatch) found.pax = Math.min(50, Math.max(1, +paxMatch[1]));
-
-      if (found.route) {
-        const knownRoutes = ['TAS-MED', 'TAS-JED', 'MED-TAS', 'JED-TAS', 'MED-NMA', 'NMA-MED'];
-        if (knownRoutes.indexOf(found.route) >= 0) setRouteFilter(found.route);
-        else { state.route = 'ALL'; document.querySelectorAll('.route-pill').forEach(b => { b.className = 'route-pill px-3 py-1.5 rounded-xl text-xs font-bold transition-all ' + (b.getAttribute('data-route') === 'ALL' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'); }); }
-      }
-      if (found.date) {
-        state.dateFilter = found.date;
-        if ($('filter-date')) $('filter-date').value = found.date;
-      }
-      if (found.pax) {
-        state.passengers = found.pax;
-        if ($('passenger-count')) $('passenger-count').value = found.pax;
-      }
-      // Matnli qidiruvni ham tozalaymiz — aks holda "Assalomu alaykum..." butun
-      // jumla bo'yicha qidirilib, hech qanday reys topilmay qoladi.
-      state.query = '';
-      if ($('filter-search')) $('filter-search').value = '';
-
-      renderFlights();
-
-      const status = $('ai-parse-status');
-      const statusText = $('ai-parse-status-text');
-      if (status && statusText && text.trim()) {
-        const parts = [];
-        if (found.route) parts.push('Yo\'nalish: ' + routeLabel(found.route));
-        if (found.date) parts.push('Sana: ' + found.date);
-        if (found.pax) parts.push('Yo\'lovchi: ' + found.pax + ' kishi');
-        statusText.textContent = parts.length
-          ? '✅ Aniqlandi → ' + parts.join(' • ')
-          : 'ℹ️ Matndan aniq ma\'lumot topilmadi, lekin qidiruv matn bo\'yicha ishlaydi';
-        status.classList.remove('hidden');
-      }
-    }
-
-    function handleScreenshotUpload(event) {
-      const file = event && event.target && event.target.files ? event.target.files[0] : null;
-      if (!file) return;
-      readScreenshot(file);
-      event.target.value = '';
-    }
-
-    function readScreenshot(file) {
-      if (!file.type || file.type.indexOf('image/') !== 0) {
-        toast('Faqat rasm fayllarini yuklash mumkin', 'error');
-        return;
-      }
-      const key = state.geminiKey || (localStorage.getItem('umra_gemini_key') || '');
-      if (!key) {
-        toast('Skrinshot OCR uchun Sozlamalarda Gemini API kalitini kiriting', 'warn');
-        switchTab('settings');
-        return;
-      }
-      toast('Skrinshot o\'qilmoqda...', 'info');
-      const reader = new FileReader();
-      reader.onload = async function () {
-        try {
-          const base64 = String(reader.result).split(',')[1];
-          const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(key), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{
-                parts: [
-                  { text: 'Bu skrinshotdagi mijoz so\'rovini aynan matn ko\'rinishida qaytar (faqat matn, izohsiz). Agar reys jadvali bo\'lsa, har bir reysni alohida qatorda yoz.' },
-                  { inline_data: { mime_type: file.type, data: base64 } }
-                ]
-              }]
-            })
-          });
-          if (!res.ok) throw new Error('API ' + res.status);
-          const data = await res.json();
-          const text = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts || [])
-            .map(p => p.text || '').join('\n').trim();
-          if (!text) throw new Error('Bo\'sh javob');
-          $('client-request-input').value = text;
-          analyzeClientText(text);
-          toast('Skrinshot o\'qildi ✔', 'success');
-        } catch (err) {
-          toast('Skrinshotni o\'qishda xatolik: ' + err.message, 'error');
-        }
-      };
-      reader.readAsDataURL(file);
-    }
-
-    // ==================== MIJOZGA JAVOB ====================
-    function selectFlight(id) {
-      state.selectedFlightId = id;
-      const flight = state.flights.find(f => f.id === id);
-      if (!flight) return;
-      buildReplyText();
-      renderFlights();
-      $('client-reply-textarea').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      toast('Reys tanlandi — javob matni tayyor', 'success');
-    }
-
-    function setReplyLang(lang) {
-      state.replyLang = lang;
-      ['uz_lat', 'uz_cyr', 'ru'].forEach(l => {
-        const btn = $('lang-btn-' + l);
-        if (!btn) return;
-        btn.className = 'reply-lang-btn py-1.5 rounded-lg text-xs font-bold transition-all ' + (l === lang ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white');
-      });
-      buildReplyText();
-    }
-
-    function updateSelectedFlightMeta() {
-      const meta = $('selected-flight-meta');
-      const btn = $('copy-partner-btn');
-      const flight = state.flights.find(f => f.id === state.selectedFlightId);
-      if (!flight) {
-        if (meta) {
-          meta.className = 'mb-2.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800/90 text-xs text-slate-400';
-          meta.textContent = 'Chap tomondan reysni tanlang ("Javob tayyorlash" tugmasini bosing).';
-        }
-        if (btn) btn.disabled = true;
-        return;
-      }
-      if (meta) {
-        meta.className = 'mb-2.5 p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-xs text-emerald-200';
-        meta.innerHTML = '<strong>' + escapeHtml(routeLabel(flight.route)) + '</strong> • ' + formatDate(flight.date) +
-          ' • ' + escapeHtml(flight.carrier) + ' • $' + getSellingPrice(flight) + '/kishi';
-      }
-      if (btn) btn.disabled = false;
-    }
-
-    function buildReplyText() {
-      const textarea = $('client-reply-textarea');
-      if (!textarea) return;
-      const flight = state.flights.find(f => f.id === state.selectedFlightId);
-      updateSelectedFlightMeta();
-      if (!flight) { textarea.value = ''; return; }
-
-      const price = getSellingPrice(flight);
-      const total = price * state.passengers;
-      const route = routeLabel(flight.route);
-      const seatsLine = flight.seatsKnown && flight.seats > 0
-        ? (state.replyLang === 'ru' ? '💺 Свободных мест: ' + flight.seats : '💺 Bo\'sh joylar: ' + flight.seats + ' ta')
-        : null;
-
-      let text = '';
-      if (state.replyLang === 'ru') {
-        text = [
-          'Ассаламу алейкум! 🙏',
-          '',
-          '✈️ ' + route,
-          '📅 Дата: ' + formatDateLong(flight.date),
-          '🕓 Вылет: ' + flight.dep + ' — Прилёт: ' + flight.arr,
-          flight.carrier && flight.carrier !== '—' ? '🛫 Рейс: ' + flight.carrier : '',
-          seatsLine,
-          '🧳 Багаж: ' + flight.baggage,
-          '',
-          '💰 Цена: $' + price + ' за человека',
-          '👥 Итого за ' + state.passengers + ' чел.: $' + total,
-          '',
-          'Для бронирования отправьте паспортные данные. Места быстро заканчиваются!'
-        ].filter(l => l !== null && l !== undefined).join('\n');
-      } else if (state.replyLang === 'uz_cyr') {
-        text = [
-          'Ассалому алайкум! 🙏',
-          '',
-          '✈️ ' + route,
-          '📅 Сана: ' + formatDateLong(flight.date),
-          '🕓 Учиш: ' + flight.dep + ' — Етиб бориш: ' + flight.arr,
-          flight.carrier && flight.carrier !== '—' ? '🛫 Рейс: ' + flight.carrier : '',
-          seatsLine,
-          '🧳 Багаж: ' + flight.baggage,
-          '',
-          '💰 Нарх: $' + price + ' (1 киши учун)',
-          '👥 ' + state.passengers + ' киши учун жами: $' + total,
-          '',
-          'Банд қилиш учун паспорт маълумотларини юборинг. Жойлар тез тугаб қолмоқда!'
-        ].filter(l => l !== null && l !== undefined).join('\n');
-      } else {
-        text = [
-          'Assalomu alaykum! 🙏',
-          '',
-          '✈️ ' + route,
-          '📅 Sana: ' + formatDateLong(flight.date),
-          '🕓 Uchish: ' + flight.dep + ' — Yetib borish: ' + flight.arr,
-          flight.carrier && flight.carrier !== '—' ? '🛫 Reys: ' + flight.carrier : '',
-          seatsLine,
-          '🧳 Bagaj: ' + flight.baggage,
-          '',
-          '💰 Narx: 1 kishi uchun $' + price,
-          '👥 ' + state.passengers + ' kishi uchun jami: $' + total,
-          '',
-          'Band qilish uchun pasport ma\'lumotlarini yuboring. Joylar tez tugab qolmoqda!'
-        ].filter(l => l !== null && l !== undefined).join('\n');
-      }
-
-      textarea.value = text;
-    }
-
-    function copyClientReply() {
-      const textarea = $('client-reply-textarea');
-      if (!state.selectedFlightId) {
-        toast('Avval chap tomondan reysni tanlang', 'warn');
-        return;
-      }
-      if (!textarea.value.trim()) buildReplyText();
-      copyText(textarea.value, 'Mijozga javob nusxalandi ✔');
-    }
-
-    function copyPartnerBookingRequest() {
-      const flight = state.flights.find(f => f.id === state.selectedFlightId);
-      if (!flight) { toast('Avval reysni tanlang', 'warn'); return; }
-      const text = [
-        'Assalomu alaykum, ' + flight.partner + '!',
-        '',
-        'Joy so\'ramoqchiman:',
-        '✈️ ' + routeLabel(flight.route) + ' — ' + formatDate(flight.date),
-        '🛫 Reys: ' + flight.carrier + ' (' + flight.dep + ' → ' + flight.arr + ')',
-        '👥 Kerakli joy: ' + state.passengers + ' ta',
-        flight.seatsKnown ? '💺 Sizda ko\'rsatilgan: ' + flight.seats + ' joy' : null,
-        '',
-        'Iltimos, joy bor-yo\'qligini tasdiqlang. Rahmat!'
-      ].filter(l => l !== null && l !== undefined).join('\n');
-      copyText(text, 'Hamkorga so\'rov nusxalandi ✔');
-    }
-
-    // ==================== KANAL POSTI ====================
-    function generateChannelPost() {
-      const out = $('channel-post-output');
-      if (!out) return;
-      const showSeats = $('channel-show-seats') ? $('channel-show-seats').checked : true;
-
-      let list = state.flights.slice().sort((a, b) => (a.date + (a.dep || '')).localeCompare(b.date + (b.dep || '')));
-      if (state.strictWhitelist) list = list.filter(f => isVerifiedPartner(f.partner));
+      $('visible-count').textContent = list.length;
+      $('clear-all-btn').disabled = items.length === 0;
 
       if (!list.length) {
-        out.value = 'Hozircha aktual reyslar yo\'q. "Aktual Baza Yuklash" bo\'limidan bazani to\'ldiring.';
+        grid.innerHTML = items.length
+          ? emptyCard('🔍', 'Mos tovar topilmadi', 'Qidiruv so\'zini yoki filtrlarni o\'zgartirib ko\'ring.')
+          : emptyCard('📦', 'Ombor hozircha bo\'sh', 'Chap tomondagi shakl orqali birinchi tovarni qo\'shing.');
         return;
       }
 
-      const grouped = {};
-      list.forEach(f => {
-        if (!grouped[f.date]) grouped[f.date] = [];
-        grouped[f.date].push(f);
+      grid.innerHTML = list.map(itemCard).join('');
+    }
+
+    // ==================== AMALLAR ====================
+    function persistAndRender() {
+      saveItems();
+      render();
+    }
+
+    function openConfirm(options) {
+      pendingConfirm = options;
+      $('confirm-title').textContent = options.title;
+      $('confirm-text').textContent = options.text;
+      $('confirm-ok').textContent = options.okLabel || 'Ha, o\'chirish';
+      const modal = $('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      $('confirm-cancel').focus();
+    }
+
+    function closeConfirm() {
+      const modal = $('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingConfirm = null;
+    }
+
+    function askDeleteItem(item) {
+      openConfirm({
+        title: 'Tovarni o\'chirish?',
+        text: '"' + item.name + '" ombordan butunlay o\'chiriladi. Bu amalni qaytarib bo\'lmaydi.',
+        okLabel: 'Ha, o\'chirish',
+        onConfirm: function () {
+          items = items.filter((row) => row.id !== item.id);
+          persistAndRender();
+          toast('Tovar o\'chirildi', 'info');
+        }
       });
+    }
 
-      const lines = ['✈️ UMRA AVIA — AKTUAL REYSLAR', ''];
-
-      Object.keys(grouped).sort().forEach(date => {
-        lines.push('📅 ' + formatDateLong(date));
-        grouped[date].forEach(f => {
-          const parts = ['• ' + routeLabel(f.route) + ' | ' + f.carrier];
-          if (f.dep) parts.push(f.dep + (f.arr ? ' → ' + f.arr : ''));
-          parts.push('$' + getSellingPrice(f));
-          if (showSeats && f.seatsKnown && f.seats > 0) parts.push(f.seats + ' joy');
-          if (f.baggage) parts.push(f.baggage);
-          lines.push(parts.join(' | '));
-        });
-        lines.push('');
+    function askClearAll() {
+      if (!items.length) return;
+      openConfirm({
+        title: 'Omborni tozalash?',
+        text: 'Barcha ' + items.length + ' ta tovar o\'chiriladi. Bu amalni qaytarib bo\'lmaydi.',
+        okLabel: 'Hammasini o\'chirish',
+        onConfirm: function () {
+          items = [];
+          persistAndRender();
+          toast('Ombor tozalandi', 'info');
+        }
       });
-
-      lines.push('──────────────────');
-      lines.push('📞 ' + state.agency.phones);
-      lines.push('💬 ' + state.agency.tg);
-      lines.push('🏢 ' + state.agency.name);
-
-      out.value = lines.join('\n');
     }
 
-    function copyChannelPost() {
-      generateChannelPost();
-      copyText($('channel-post-output').value, 'Kanal posti nusxalandi ✔');
+    function clearFormErrors() {
+      $('name-error').textContent = '';
+      $('qty-error').textContent = '';
+      $('price-error').textContent = '';
     }
 
-    // ==================== BAZA YUKLASH ====================
-    function loadSampleDatabase() {
-      const textarea = $('raw-flights-textarea');
-      textarea.value = [
-        'FARRUX PAXLAVON',
-        '03DEC C6-332 MED-TAS 17:30 - 00:10 280$ 20HK',
-        '09.12.26 JED 11:40 TAS 19:40 HY338 Kassa 270 (12 joy)',
-        '',
-        'ABDULLOKH JALOL',
-        '12.12 TAS-MED 08:20-11:45 9S-501 265$ 15HK 23kg+8kg',
-        '14.12 TAS-JED 11:40-19:40 HY338 Kassa 275 (8 joy)',
-        '12.12 TAS-MED 08:20 11:45 265$ | 13.12 MED-TAS 15:00 21:30 270$',
-        '',
-        'SAID TRAVEL',
-        '15.12 MED-NMA 14:15-22:35 C6-712 290$ 20kg+7kg (5 joy)',
-        '16 dekabr Toshkent - Madina 09:00 12:30 HY 511 kassa 268 (10 joy)'
-      ].join('\n');
-      toast('Namuna matn yuklandi — endi "Qo\'shish" yoki "Yangi baza" tugmasini bosing', 'info');
-    }
+    function handleAddItem(event) {
+      event.preventDefault();
+      clearFormErrors();
 
-    function processUpload(mode) {
-      const textarea = $('raw-flights-textarea');
-      const raw = textarea ? textarea.value : '';
-      if (!raw.trim()) {
-        toast('Avval hamkorlar matnini yopishtiring', 'warn');
-        return;
+      const name = $('item-name').value.trim();
+      const category = $('item-category').value;
+      const rawQty = $('item-qty').value;
+      const rawPrice = $('item-price').value;
+      const quantity = Number(rawQty);
+      const price = rawPrice === '' ? 0 : Number(rawPrice);
+
+      let valid = true;
+
+      if (!name) {
+        $('name-error').textContent = 'Tovar nomini kiriting.';
+        valid = false;
       }
 
-      const fallback = $('upload-fallback-partner') ? $('upload-fallback-partner').value : 'AUTO';
-      const defaultBaggage = $('upload-default-baggage') ? $('upload-default-baggage').value.trim() : '20kg + 7kg';
-
-      const parsed = parseFlightsText(raw, fallback, defaultBaggage);
-
-      if (!parsed.flights.length) {
-        toast('Matndan biror reys ajratib olinmadi. Formatni tekshiring.', 'error');
-        return;
+      if (rawQty === '' || !Number.isFinite(quantity) || quantity < 0) {
+        $('qty-error').textContent = 'Miqdor 0 yoki undan katta bo\'lishi kerak.';
+        valid = false;
       }
 
-      // Yangi topilgan hamkorlarni whitelistga qo'shish
-      parsed.unknownPartners.forEach(name => {
-        if (!isVerifiedPartner(name)) state.partners.push(name);
+      if (!Number.isFinite(price) || price < 0) {
+        $('price-error').textContent = 'Narx manfiy bo\'lishi mumkin emas.';
+        valid = false;
+      }
+
+      if (!valid) return;
+
+      items.push({
+        id: uid(),
+        name: name,
+        category: CATEGORIES.indexOf(category) >= 0 ? category : 'Boshqa',
+        quantity: Math.floor(quantity),
+        price: price,
+        favorite: false,
+        inStock: Math.floor(quantity) > 0,
+        createdAt: new Date().toISOString()
       });
-      parsed.flights.forEach(f => { f.verified = isVerifiedPartner(f.partner); });
 
-      // Takroriy (bir xil sana + yo'nalish + reys + vaqt) yozuvlarni ikki marta qo'shmaymiz
-      const keyOf = f => [f.date, f.route, f.carrier, f.dep, f.arr, f.price].join('|');
-      let added = parsed.flights;
-      let duplicates = 0;
-      if (mode === 'replace') {
-        const uniq = [];
-        const seen = new Set();
-        parsed.flights.forEach(f => {
-          const k = keyOf(f);
-          if (seen.has(k)) { duplicates++; return; }
-          seen.add(k);
-          uniq.push(f);
+      persistAndRender();
+
+      event.target.reset();
+      $('item-qty').value = 1;
+      $('item-name').focus();
+      toast('Tovar qo\'shildi ✔', 'success');
+    }
+
+    function resetFilters() {
+      state.search = '';
+      state.category = 'all';
+      state.favoritesOnly = false;
+      state.inStockOnly = false;
+      state.sortBy = 'newest';
+
+      $('search-input').value = '';
+      $('category-filter').value = 'all';
+      $('sort-by').value = 'newest';
+
+      render();
+      toast('Filtrlar tozalandi', 'info');
+    }
+
+    // ==================== EVENT BINDING ====================
+    function bindEvents() {
+      $('item-form').addEventListener('submit', handleAddItem);
+
+      const errorFieldMap = { 'item-name': 'name-error', 'item-qty': 'qty-error', 'item-price': 'price-error' };
+      Object.keys(errorFieldMap).forEach((inputId) => {
+        $(inputId).addEventListener('input', function () {
+          $(errorFieldMap[inputId]).textContent = '';
         });
-        state.flights = uniq;
-      } else {
-        const existing = new Set(state.flights.map(keyOf));
-        added = parsed.flights.filter(f => {
-          const k = keyOf(f);
-          if (existing.has(k)) return false;
-          existing.add(k);
-          return true;
-        });
-        duplicates = parsed.flights.length - added.length;
-        state.flights = state.flights.concat(added);
-      }
+      });
 
-      state.selectedFlightId = null;
-      saveFlights();
-      savePartners();
-      refreshPartnerSelects();
-      renderFlights();
-      generateChannelPost();
+      $('search-input').addEventListener('input', function (event) {
+        state.search = event.target.value;
+        render();
+      });
 
-      let message = (mode === 'replace' ? 'Yangi baza: ' : 'Qo\'shildi: ') + (mode === 'replace' ? parsed.flights.length : added.length) + ' reys';
-      if (duplicates) message += ' • ' + duplicates + ' takroriy o\'tkazib yuborildi';
-      toast(message, 'success');
-      if (parsed.skipped) reportParseProblems(parsed.problems);
+      $('category-filter').addEventListener('change', function (event) {
+        state.category = event.target.value;
+        render();
+      });
 
-      textarea.value = '';
-      switchTab('search');
-    }
+      $('sort-by').addEventListener('change', function (event) {
+        state.sortBy = event.target.value;
+        render();
+      });
 
-    function clearDatabaseConfirm() {
-      if (!state.flights.length) { toast('Baza allaqachon bo\'sh', 'info'); return; }
-      if (!confirm('Bazadagi barcha reyslar o\'chirilsinmi? Bu amalni qaytarib bo\'lmaydi.')) return;
-      state.flights = [];
-      state.selectedFlightId = null;
-      saveFlights();
-      renderFlights();
-      generateChannelPost();
-      $('client-reply-textarea').value = '';
-      toast('Baza tozalandi', 'info');
-    }
+      $('favorites-filter').addEventListener('click', function () {
+        state.favoritesOnly = !state.favoritesOnly;
+        render();
+      });
 
-    // ==================== SOZLAMALAR ====================
-    function syncAgencyInputs() {
-      if ($('setting-agency-name')) $('setting-agency-name').value = state.agency.name;
-      if ($('setting-agency-phones')) $('setting-agency-phones').value = state.agency.phones;
-      if ($('setting-agency-tg')) $('setting-agency-tg').value = state.agency.tg;
-      if ($('setting-gemini-key')) $('setting-gemini-key').value = state.geminiKey || localStorage.getItem('umra_gemini_key') || '';
-    }
+      $('stock-filter').addEventListener('click', function () {
+        state.inStockOnly = !state.inStockOnly;
+        render();
+      });
 
-    function saveAgencySettings() {
-      state.agency.name = $('setting-agency-name').value.trim() || 'UMRA AVIA';
-      state.agency.phones = $('setting-agency-phones').value.trim();
-      state.agency.tg = $('setting-agency-tg').value.trim();
-      const key = $('setting-gemini-key').value.trim();
-      state.geminiKey = key;
-      try { localStorage.setItem('umra_gemini_key', key); } catch (e) { /* ignore */ }
-      saveAgency();
-      generateChannelPost();
-    }
+      $('reset-filters').addEventListener('click', resetFilters);
+      $('clear-all-btn').addEventListener('click', askClearAll);
 
-    function addPartner() {
-      const input = $('new-partner-input');
-      const name = normalizeName(input.value);
-      if (!name) { toast('Hamkor nomini kiriting', 'warn'); return; }
-      if (state.partners.some(p => normalizeName(p) === name)) { toast('Bu hamkor allaqachon ro\'yxatda', 'warn'); return; }
-      state.partners.push(name);
-      input.value = '';
-      savePartners();
-      refreshPartnerSelects();
-      renderFlights();
-      toast('Hamkor qo\'shildi: ' + name, 'success');
-    }
+      $('items-grid').addEventListener('click', function (event) {
+        const button = event.target.closest('[data-action]');
+        if (!button) return;
 
-    function removePartner(index) {
-      const name = state.partners[index];
-      if (!name) return;
-      if (!confirm('"' + name + '" whitelistdan o\'chirilsinmi?')) return;
-      state.partners.splice(index, 1);
-      savePartners();
-      refreshPartnerSelects();
-      renderFlights();
-      toast('Hamkor o\'chirildi', 'info');
-    }
+        const item = items.find((row) => row.id === button.dataset.id);
+        if (!item) return;
 
-    function resetDefaultPartners() {
-      state.partners = DEFAULT_PARTNERS.slice();
-      savePartners();
-      refreshPartnerSelects();
-      renderFlights();
-      toast('Standart 6 hamkor tiklandi', 'success');
+        const action = button.dataset.action;
+
+        if (action === 'favorite') {
+          item.favorite = !item.favorite;
+          persistAndRender();
+        } else if (action === 'inc') {
+          item.quantity += 1;
+          item.inStock = true;
+          persistAndRender();
+        } else if (action === 'dec') {
+          item.quantity = Math.max(0, item.quantity - 1);
+          if (item.quantity === 0) item.inStock = false;
+          persistAndRender();
+        } else if (action === 'stock') {
+          item.inStock = !item.inStock;
+          persistAndRender();
+        } else if (action === 'delete') {
+          askDeleteItem(item);
+        }
+      });
+
+      $('confirm-cancel').addEventListener('click', closeConfirm);
+
+      $('confirm-ok').addEventListener('click', function () {
+        const action = pendingConfirm;
+        closeConfirm();
+        if (action && typeof action.onConfirm === 'function') action.onConfirm();
+      });
+
+      $('confirm-modal').addEventListener('click', function (event) {
+        if (event.target === $('confirm-modal')) closeConfirm();
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && !$('confirm-modal').classList.contains('hidden')) {
+          closeConfirm();
+        }
+      });
     }
 
     // ==================== INIT ====================
     function initApp() {
-      loadStorage();
-      refreshPartnerSelects();
-      syncAgencyInputs();
-
-      // Filter event listenerlar (inline atributlar bilan ham ishlaydi)
-      ['filter-search', 'filter-date'].forEach(id => {
-        const el = $(id);
-        if (!el) return;
-        el.addEventListener('input', () => {
-          if (id === 'filter-search') state.query = el.value;
-          if (id === 'filter-date') state.dateFilter = el.value;
-          renderFlights();
-        });
-      });
-
-      if ($('filter-partner')) {
-        $('filter-partner').addEventListener('change', () => {
-          state.partnerFilter = $('filter-partner').value;
-          renderFlights();
-        });
-      }
-
-      if ($('passenger-count')) {
-        $('passenger-count').addEventListener('change', () => {
-          let v = parseInt($('passenger-count').value, 10);
-          if (isNaN(v) || v < 1) v = 1;
-          if (v > 50) v = 50;
-          $('passenger-count').value = v;
-          state.passengers = v;
-          renderFlights();
-          buildReplyText();
-        });
-      }
-
-      if ($('sort-by')) {
-        $('sort-by').addEventListener('change', () => {
-          state.sortBy = $('sort-by').value;
-          renderFlights();
-        });
-      }
-
-      // Skrinshotni Ctrl+V bilan yopishtirish
-      document.addEventListener('paste', event => {
-        const items = event.clipboardData ? Array.from(event.clipboardData.items || []) : [];
-        const imageItem = items.find(i => i.type && i.type.indexOf('image/') === 0);
-        if (imageItem) {
-          const file = imageItem.getAsFile();
-          if (file) {
-            event.preventDefault();
-            readScreenshot(file);
-          }
-        }
-      });
-
-      setMarkup(state.markup);
-      refreshPartnerSelects();
-      renderFlights();
-      generateChannelPost();
+      loadItems();
+      bindEvents();
+      render();
     }
 
-    // Har qanday JS xatosini foydalanuvchiga ko'rsatamiz (tugmalar "jim" qolmasin)
     window.addEventListener('error', function (event) {
       console.error(event.error || event.message);
-      toast('Xatolik: ' + (event.message || 'noma\'lum'), 'error');
     });
 
     if (document.readyState === 'loading') {
