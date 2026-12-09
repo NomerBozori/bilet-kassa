@@ -80,7 +80,7 @@
             </span>
           </div>
           <p class="text-xs text-slate-400 flex flex-wrap items-center gap-2">
-            <span>Aktual ombor: <strong id="header-count" class="text-slate-200 tabular-nums">0</strong> tovar</span>
+            <span>Aktual reyslar: <strong id="header-count" class="text-emerald-400 tabular-nums">0</strong> ta</span>
             <span class="text-slate-600">•</span>
             <span id="last-updated" class="text-slate-400">Yuklanmagan</span>
           </p>
@@ -93,7 +93,7 @@
           <span class="text-sm">💰</span>
           <div class="leading-tight">
             <p class="text-[10px] uppercase font-bold tracking-wider text-slate-500">Ombor qiymati</p>
-            <p id="header-value" class="text-sm font-extrabold text-emerald-400 tabular-nums">$0.00</p>
+            <p id="header-value" class="text-sm font-extrabold text-emerald-400 tabular-nums">—</p>
           </div>
         </div>
       </div>
@@ -108,8 +108,16 @@
       <article class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center text-base shrink-0">📦</div>
         <div class="min-w-0">
-          <p class="text-[10px] uppercase font-bold tracking-wider text-slate-500">Jami tovar</p>
+          <p class="text-[10px] uppercase font-bold tracking-wider text-slate-500">Jami yozuv</p>
           <strong id="stat-total" class="block text-lg font-extrabold text-white tabular-nums truncate">0</strong>
+        </div>
+      </article>
+
+      <article class="bg-slate-900 border border-emerald-500/25 rounded-2xl p-3 flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-base shrink-0">✈️</div>
+        <div class="min-w-0">
+          <p class="text-[10px] uppercase font-bold tracking-wider text-slate-500">Aktual reyslar</p>
+          <strong id="stat-flights" class="block text-lg font-extrabold text-emerald-400 tabular-nums truncate">0</strong>
         </div>
       </article>
 
@@ -122,26 +130,18 @@
       </article>
 
       <article class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center text-base shrink-0">🏷️</div>
+        <div class="w-9 h-9 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center text-base shrink-0">🎟️</div>
         <div class="min-w-0">
-          <p class="text-[10px] uppercase font-bold tracking-wider text-slate-500">Kategoriya</p>
-          <strong id="stat-cats" class="block text-lg font-extrabold text-white tabular-nums truncate">0</strong>
-        </div>
-      </article>
-
-      <article class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center text-base shrink-0">📊</div>
-        <div class="min-w-0">
-          <p class="text-[10px] uppercase font-bold tracking-wider text-slate-500">Jami dona</p>
+          <p class="text-[10px] uppercase font-bold tracking-wider text-slate-500">Jami o'rin</p>
           <strong id="stat-stock" class="block text-lg font-extrabold text-white tabular-nums truncate">0</strong>
         </div>
       </article>
 
-      <article class="bg-slate-900 border border-emerald-500/25 rounded-2xl p-3 flex items-center gap-2.5 min-w-0 col-span-2 sm:col-span-1">
-        <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-base shrink-0">💰</div>
+      <article class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center gap-2.5 min-w-0 col-span-2 sm:col-span-1">
+        <div class="w-9 h-9 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center text-base shrink-0">💰</div>
         <div class="min-w-0">
           <p class="text-[10px] uppercase font-bold tracking-wider text-slate-500">Ombor qiymati</p>
-          <strong id="stat-value" class="block text-base font-extrabold text-emerald-400 tabular-nums truncate">$0.00</strong>
+          <strong id="stat-value" class="block text-base font-extrabold text-emerald-400 tabular-nums truncate">—</strong>
         </div>
       </article>
     </section>
@@ -151,6 +151,43 @@
 
       <!-- LEFT: Add Item Form -->
       <aside class="lg:col-span-4 space-y-4 lg:sticky lg:top-20">
+        <!-- Telegram matnidan aktual reyslarni yopishtirish -->
+        <section id="paste-panel" class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 sm:p-5 shadow-xl shadow-emerald-950/20 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h2 class="text-sm font-extrabold text-white tracking-tight">Kassadan aktual yopishtirish</h2>
+              <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                Telegramdagi matnni <strong class="text-emerald-300">butunlay</strong> shu yerga qo'ying —
+                nechta blok bo'lsa (1 ta yoki 50 ta), hammasi avtomatik o'qiladi.
+              </p>
+            </div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 7.5V6.108c0-1.135.845-2.098 1.976-2.192.373-.03.748-.057 1.123-.08M15.75 18H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08M15.75 18.75v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0110.125 12v-3.75m-3 12h3.375c.621 0 1.125-.504 1.125-1.125V12m-6 6.75h-.375a2.25 2.25 0 01-2.25-2.25V9m1.5 0h3" />
+              </svg>
+            </div>
+          </div>
+
+          <textarea
+            id="paste-input"
+            rows="6"
+            spellcheck="false"
+            placeholder="🔴 🟠🟠🟠🔴&#10;&#10;KASSA 330 👇👇👇&#10;&#10;11.12.26 JED 21:45 FEG 05:40 7Q1710&#10;&#10;KASSA 300 👇👇👇&#10;&#10;13.12.26 MED 18:40 FEG 02:30 C63028"
+            class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 outline-none font-mono leading-relaxed resize-y"
+          ></textarea>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="paste-parse-btn" type="button" class="flex-1 min-w-[140px] py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5">
+              <span>🔍</span><span>Tekshirish</span>
+            </button>
+            <button id="paste-clear-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-white font-semibold text-xs transition-all">
+              Tozalash
+            </button>
+          </div>
+
+          <div id="paste-preview" class="hidden space-y-2"></div>
+        </section>
+
         <form id="item-form" novalidate class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/20 space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div>
@@ -182,10 +219,11 @@
               id="item-category"
               class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-sm text-white outline-none"
             >
-              <option value="Elektronika">Elektronika</option>
               <option value="Kantselyariya">Kantselyariya</option>
+              <option value="Elektronika">Elektronika</option>
               <option value="Ofis jihozlari">Ofis jihozlari</option>
               <option value="Marketing">Marketing</option>
+              <option value="Avia reyslar">Avia reyslar</option>
               <option value="Boshqa">Boshqa</option>
             </select>
           </div>
@@ -260,6 +298,7 @@
                 class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-sm text-white outline-none"
               >
                 <option value="all">Barcha kategoriyalar</option>
+                <option value="Avia reyslar">Avia reyslar</option>
                 <option value="Elektronika">Elektronika</option>
                 <option value="Kantselyariya">Kantselyariya</option>
                 <option value="Ofis jihozlari">Ofis jihozlari</option>
@@ -282,6 +321,10 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80">
+            <button id="flights-filter" type="button" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-slate-950 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700">
+              <span>✈️</span>
+              <span>Faqat reyslar</span>
+            </button>
             <button id="favorites-filter" type="button" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-slate-950 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700">
               <span class="text-amber-300">★</span>
               <span>Sevimlilar</span>
@@ -299,8 +342,8 @@
         <!-- Inventory Heading -->
         <div class="flex flex-wrap items-end justify-between gap-2 px-1 pt-1">
           <div>
-            <h2 class="text-sm font-extrabold text-white tracking-tight">Tovarlar ro'yxati</h2>
-            <p class="text-[11px] text-slate-500">Miqdorni +/− bilan boshqaring, holatni bir bosishda o'zgartiring.</p>
+            <h2 class="text-sm font-extrabold text-white tracking-tight">Aktual reyslar va tovarlar</h2>
+            <p class="text-[11px] text-slate-500">Uchish vaqti yaqin reyslar yuqorida · kassa sonini +/− bilan tuzating.</p>
           </div>
           <div class="flex items-center gap-2">
             <span class="text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400">
@@ -360,11 +403,13 @@
     'use strict';
 
     const STORAGE_KEY = 'umra_inventory_v1';
-    const CATEGORIES = ['Elektronika', 'Kantselyariya', 'Ofis jihozlari', 'Marketing', 'Boshqa'];
+    const FLIGHT_CATEGORY = 'Avia reyslar';
+    const CATEGORIES = [FLIGHT_CATEGORY, 'Elektronika', 'Kantselyariya', 'Ofis jihozlari', 'Marketing', 'Boshqa'];
 
     const state = {
       search: '',
       category: 'all',
+      flightsOnly: false,
       favoritesOnly: false,
       inStockOnly: false,
       sortBy: 'newest'
@@ -425,7 +470,10 @@
         { id: uid(), name: 'QR / shtrix skaner', category: 'Elektronika', quantity: 2, price: 45, favorite: false, inStock: true, createdAt: new Date(now - 4 * day).toISOString() },
         { id: uid(), name: 'Tashrif kartochkalari', category: 'Marketing', quantity: 150, price: 0.15, favorite: false, inStock: true, createdAt: new Date(now - 3 * day).toISOString() },
         { id: uid(), name: 'Kassa chek printeri', category: 'Ofis jihozlari', quantity: 1, price: 120, favorite: false, inStock: true, createdAt: new Date(now - 2 * day).toISOString() },
-        { id: uid(), name: 'Umra sumkasi (yashil)', category: 'Marketing', quantity: 0, price: 8, favorite: false, inStock: false, createdAt: new Date(now - 1 * day).toISOString() }
+        { id: uid(), name: 'Umra sumkasi (yashil)', category: 'Marketing', quantity: 0, price: 8, favorite: false, inStock: false, createdAt: new Date(now - 1 * day).toISOString() },
+        { id: uid(), name: '11.12.26 21:45 / 05:40 · JED → FEG · 7Q1710 · KASSA 330', category: FLIGHT_CATEGORY, quantity: 330, price: 0, favorite: true, inStock: true, createdAt: new Date(now - 0.5 * day).toISOString() },
+        { id: uid(), name: '13.12.26 18:40 / 02:30 · MED → FEG · C63028 · KASSA 300', category: FLIGHT_CATEGORY, quantity: 300, price: 0, favorite: false, inStock: true, createdAt: new Date(now - 0.4 * day).toISOString() },
+        { id: uid(), name: '15.12.26 19:40 / 03:40 · MED → NMA · C63026 · KASSA 300', category: FLIGHT_CATEGORY, quantity: 300, price: 0, favorite: false, inStock: true, createdAt: new Date(now - 0.3 * day).toISOString() }
       ];
     }
 
@@ -477,13 +525,215 @@
       }
     }
 
-    // ==================== HISOB-KITOB ====================
-    function totalStockValue() {
-      return items.reduce((sum, item) => sum + item.quantity * item.price, 0);
+    // ==================== KASSA MATNINI O'QISH ====================
+    // Telegramdagi "KASSA 330 / 11.12.26 JED 21:45 FEG 05:40 7Q1710" bloklarini
+    // avtomatik ajratadi. Nechta blok bo'lsa (1, 4, 40) — hammasi o'qiladi.
+
+    const MONTHS = {
+      yan: 1, yanvar: 1, fev: 2, fevral: 2, mart: 3, mar: 3, aprel: 4, apr: 4,
+      may: 5, iyun: 6, iyul: 7, avgust: 8, avg: 8, sentabr: 9, sentyabr: 9, sen: 9, sep: 9,
+      oktabr: 10, oktyabr: 10, okt: 10, noyabr: 11, noy: 11, dekabr: 12, dek: 12
+    };
+
+    function pad2(n) {
+      return String(n).padStart(2, '0');
     }
 
-    function totalQuantity() {
-      return items.reduce((sum, item) => sum + item.quantity, 0);
+    function cleanLine(line) {
+      return String(line || '')
+        .replace(/[«»„“”"']/g, ' ')
+        .replace(/[•·●▪]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function stripDates(line) {
+      return String(line || '')
+        .replace(/\d{4}-\d{1,2}-\d{1,2}/g, ' ')
+        .replace(/\d{1,2}[.\/-]\d{1,2}[.\/-]\d{2,4}/g, ' ');
+    }
+
+    function pickTimes(line) {
+      const re = /(?:^|\s)([01]?\d|2[0-3])[:.]([0-5]\d)(?!\d)/g;
+      line = stripDates(line);
+      let match;
+      const list = [];
+      while ((match = re.exec(line)) !== null) {
+        list.push(pad2(match[1]) + ':' + match[2]);
+      }
+      return list;
+    }
+
+    function pickTime(line) {
+      const list = pickTimes(line);
+      return list.length ? list[list.length - 1] : '';
+    }
+
+    function pickDate(line) {
+      const found = { yy: 0, mm: 0, dd: 0 };
+
+      const dayFirst = line.match(/(?:^|\s)(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2}|\d{4})(?!\d)/);
+      const isoFirst = line.match(/(?:^|\s)(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)/);
+
+      if (dayFirst) {
+        found.dd = Number(dayFirst[1]);
+        found.mm = Number(dayFirst[2]);
+        found.yy = Number(dayFirst[3]);
+      } else if (isoFirst) {
+        found.dd = Number(isoFirst[3]);
+        found.mm = Number(isoFirst[2]);
+        found.yy = Number(isoFirst[1]);
+      } else {
+        const textDate = line.match(/(\d{1,2})\s+([A-Za-zÀ-ÿ]+)(?:\s+(\d{4}))?/);
+        if (textDate && MONTHS[textDate[2].toLowerCase().replace(/\./g, '')]) {
+          found.dd = Number(textDate[1]);
+          found.mm = MONTHS[textDate[2].toLowerCase().replace(/\./g, '')];
+          found.yy = Number(textDate[3]) || 0;
+        }
+      }
+
+      if (!found.dd || !found.mm || found.dd > 31 || found.mm > 12) return null;
+
+      if (!found.yy) found.yy = new Date().getFullYear();
+      if (found.yy < 100) found.yy += 2000;
+
+      return {
+        dd: found.dd,
+        mm: found.mm,
+        yy: found.yy,
+        text: pad2(found.dd) + '.' + pad2(found.mm) + '.' + String(found.yy).slice(2),
+        dateKey: found.yy + '-' + pad2(found.mm) + '-' + pad2(found.dd)
+      };
+    }
+
+    function pickAirports(line) {
+      const re = /(?<![0-9A-Za-z])([A-Z]{3})(?![0-9A-Za-z])/g;
+      const blocked = ['KASSA', 'PAX', 'TASH', 'INFO', 'STOP', 'PSGR', 'CASH'];
+      const result = [];
+      let match;
+      while ((match = re.exec(line)) !== null) {
+        if (blocked.indexOf(match[1]) >= 0) continue;
+        if (result.indexOf(match[1]) < 0) result.push(match[1]);
+      }
+      return result;
+    }
+
+    function pickFlightNo(line) {
+      const match = line.match(/(?<![0-9A-Za-z])((?:HY|UZ|7Q|UT|KC|C[6-9]|S7|J9|J2|FZ|EK|QR|TK|SU|WZ|RL|ZN|FV|I7|M4|N4|ZB|S5|Y1|IZ|EQ)[\s-]?\d{2,5})(?![0-9A-Za-z])/i);
+      if (match) return match[1].toUpperCase().replace(/[\s-]/g, '');
+      const generic = line.match(/(?<![0-9A-Za-z])([A-Z]{1,2}\d{2,5})(?![0-9A-Za-z])/i);
+      return generic ? generic[1].toUpperCase() : '';
+    }
+
+    function parseKassaText(text) {
+      const rows = [];
+      const skipped = [];
+      const lines = String(text || '').split(/\r?\n/);
+      let pendingKassa = '';
+
+      for (let i = 0; i < lines.length; i += 1) {
+        const rawLine = lines[i];
+        const line = cleanLine(rawLine);
+        if (!line) continue;
+
+        // "KASSA 330 👇👇👇" — keyingi reysga tegishli kassa va dona soni
+        const kassaMatch = line.match(/kassa\D{0,8}?(\d{1,6})/i) || line.match(/^(\d{1,6})\s*kassa/i);
+        const flightNo = pickFlightNo(line.replace(/kassa\D{0,8}?\d{1,6}/i, ' '));
+
+        if (kassaMatch && !flightNo) {
+          pendingKassa = kassaMatch[1];
+          continue;
+        }
+
+        const date = pickDate(line);
+        const times = pickTimes(line);
+        const depTime = times.length ? times[0] : '';
+        const arrTime = times.length > 1 ? times[1] : '';
+        const airports = pickAirports(line.replace(/kassa\D{0,8}?\d{1,6}/i, ' '));
+        const isFlight = Boolean(flightNo) || (Boolean(date) && Boolean(depTime));
+
+        if (!isFlight) {
+          skipped.push(line);
+          continue;
+        }
+
+        const cleanliness = (date ? 1 : 0) + (depTime ? 1 : 0) + (airports.length ? 1 : 0) + (flightNo ? 1 : 0);
+        const row = {
+          source: line,
+          kassa: pendingKassa,
+          day: date ? date.dd : 0,
+          month: date ? date.mm : 0,
+          year: date ? date.yy : 0,
+          dateText: date ? date.text : '—',
+          dateKey: date ? date.dateKey : '9999-99-99',
+          time: depTime,
+          arrTime: arrTime,
+          from: airports[0] || '',
+          to: airports[1] || '',
+          flightNo: flightNo,
+          confidence: cleanliness
+        };
+        row.name = flightName(row);
+
+        rows.push(row);
+        if (cleanliness >= 2) pendingKassa = '';
+      }
+
+      return {
+        rows: rows,
+        skipped: skipped,
+        missingKassa: rows.filter((row) => !row.kassa).length
+      };
+    }
+
+    function flightName(row) {
+      const parts = [];
+      const timePart = [row.time, row.arrTime].filter(Boolean).join(' / ');
+      parts.push(row.dateText + (timePart ? ' ' + timePart : ''));
+      if (row.from || row.to) parts.push((row.from || '???') + (row.to ? ' → ' + row.to : ''));
+      if (row.flightNo) parts.push(row.flightNo);
+      if (row.kassa) parts.push('KASSA ' + row.kassa);
+      return parts.join(' · ');
+    }
+
+    function flightCode(row) {
+      return [row.dateKey, row.time, row.arrTime || '', row.from, row.to, row.flightNo].join('|');
+    }
+
+    function findDuplicate(row) {
+      const code = flightCode(row);
+      return items.find((item) => {
+        if (item.category !== FLIGHT_CATEGORY) return false;
+        const parsed = parseFlightName(item.name);
+        if (!parsed) return false;
+        return flightCode(parsed) === code;
+      }) || null;
+    }
+
+    // Kartadagi reys nomini qayta o'qish (dublikat tekshiruvi va saralash uchun)
+    function parseFlightName(name) {
+      const text = cleanLine(name);
+      const date = pickDate(text);
+      const times = pickTimes(text);
+      if (!date || !times.length) return null;
+      const airports = pickAirports(text);
+      const flightNo = pickFlightNo(text);
+      return {
+        day: date.dd,
+        month: date.mm,
+        year: date.yy,
+        dateText: date.text,
+        dateKey: date.dateKey,
+        time: times[0],
+        arrTime: times.length > 1 ? times[1] : '',
+        from: airports[0] || '',
+        to: airports[1] || '',
+        flightNo: String(flightNo || '').toUpperCase().replace(/\s/g, '')
+      };
+    }
+
+    function totalStockValue() {
+      return items.reduce((sum, item) => sum + item.quantity * item.price, 0);
     }
 
     function getFilteredItems() {
@@ -492,13 +742,22 @@
       const list = items.filter((item) => {
         if (query && !((item.name + ' ' + item.category).toLowerCase().includes(query))) return false;
         if (state.category !== 'all' && item.category !== state.category) return false;
+        if (state.flightsOnly && item.category !== FLIGHT_CATEGORY) return false;
         if (state.favoritesOnly && !item.favorite) return false;
         if (state.inStockOnly && !item.inStock) return false;
         return true;
       });
 
       const sorters = {
-        newest: (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
+        newest: (a, b) => {
+          // Reyslar — uchish sanasi bo'yicha (yaqin reys yuqorida), qolganlari — qo'shilgan vaqti bo'yicha.
+          const aFlight = parseFlightName(a.name);
+          const bFlight = parseFlightName(b.name);
+          if (aFlight && bFlight) return aFlight.dateKey.localeCompare(bFlight.dateKey) || aFlight.time.localeCompare(bFlight.time);
+          if (aFlight) return -1;
+          if (bFlight) return 1;
+          return new Date(b.createdAt) - new Date(a.createdAt);
+        },
         name: (a, b) => a.name.localeCompare(b.name, 'uz'),
         qty: (a, b) => b.quantity - a.quantity,
         price: (a, b) => b.price - a.price
@@ -509,17 +768,112 @@
 
     // ==================== RENDER ====================
     function renderStats() {
+      const flights = items.filter((item) => item.category === FLIGHT_CATEGORY).length;
+
       $('stat-total').textContent = items.length;
+      $('stat-flights').textContent = flights;
       $('stat-fav').textContent = items.filter((item) => item.favorite).length;
-      $('stat-cats').textContent = new Set(items.map((item) => item.category)).size;
-      $('stat-stock').textContent = totalQuantity();
-      $('stat-value').textContent = money(totalStockValue());
-      $('header-count').textContent = items.length;
-      $('header-value').textContent = money(totalStockValue());
+      // "Jami o'rin" — reyslardagi kassa soni yig'indisi (reyslar bo'lmasa, barcha dona).
+      const seatItems = flights ? items.filter((item) => item.category === FLIGHT_CATEGORY) : items;
+      $('stat-stock').textContent = seatItems.reduce((sum, item) => sum + item.quantity, 0);
+      $('header-count').textContent = flights;
       $('last-updated').textContent = 'Yangilangan: ' + new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+
+      // Ombor qiymati faqat narxi kiritilgan tovarlar bo'yicha hisoblanadi (reyslar bepul).
+      const hasPrice = items.some((item) => item.price > 0);
+      const value = hasPrice ? money(totalStockValue()) : '—';
+      $('stat-value').textContent = value;
+      $('header-value').textContent = value;
+    }
+
+    function flightBadge(item) {
+      const parsed = parseFlightName(item.name);
+      if (!parsed) return 'bg-emerald-500/10 border-emerald-500/20 text-emerald-300';
+      const today = new Date().toISOString().slice(0, 10);
+      if (parsed.dateKey < today) return 'bg-rose-500/10 border-rose-500/30 text-rose-300';
+      if (parsed.dateKey === today) return 'bg-amber-500/15 border-amber-500/40 text-amber-300';
+      return 'bg-emerald-500/10 border-emerald-500/20 text-emerald-300';
+    }
+
+    function flightNoChip(flightNo) {
+      if (!flightNo) return '';
+      return '<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-900 text-sm font-extrabold tracking-tight font-mono tabular-nums">' +
+        escapeHtml(flightNo) + '</span>';
+    }
+
+    function flightCard(item) {
+      const parsed = parseFlightName(item.name);
+      const isFav = item.favorite;
+      const isInStock = item.inStock;
+      const today = new Date().toISOString().slice(0, 10);
+
+      const dateText = parsed ? parsed.dateText : '—';
+      const depTimeText = parsed && parsed.time ? parsed.time : '--:--';
+      const arrTimeText = parsed && parsed.arrTime ? parsed.arrTime : '--:--';
+      const fromText = parsed && parsed.from ? parsed.from : '???';
+      const toText = parsed && parsed.to ? parsed.to : '???';
+      const flightNo = parsed ? parsed.flightNo : '';
+      const isPast = parsed ? parsed.dateKey < today : false;
+      const isToday = parsed ? parsed.dateKey === today : false;
+
+      return '' +
+        '<article class="bg-slate-900 border rounded-2xl p-3.5 flex flex-col gap-2.5 transition-all ' +
+          (isPast ? 'border-slate-800 opacity-70' : 'border-emerald-500/25 hover:border-emerald-500/50') + '">' +
+          '<div class="flex items-start justify-between gap-2">' +
+            '<div class="min-w-0">' +
+              '<div class="flex flex-wrap items-center gap-1.5">' +
+                '<span class="inline-flex px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ' + flightBadge(item) + '">✈️ KASSA ' + escapeHtml(item.quantity) + '</span>' +
+                (isToday ? '<span class="inline-flex px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-200 border border-amber-500/40 text-[10px] font-extrabold uppercase">Bugun</span>' : '') +
+                (isPast ? '<span class="inline-flex px-2 py-0.5 rounded-md bg-rose-500/10 text-rose-300 border border-rose-500/30 text-[10px] font-extrabold uppercase">O\'tdi</span>' : '') +
+                (isInStock ? '' : '<span class="inline-flex px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700 text-[10px] font-extrabold uppercase">Yopilgan</span>') +
+              '</div>' +
+              '<div class="mt-1.5 flex items-center gap-2">' +
+                '<p class="text-base font-extrabold text-white tabular-nums font-mono">' + escapeHtml(dateText) + '</p>' +
+                flightNoChip(flightNo) +
+              '</div>' +
+            '</div>' +
+            '<button type="button" data-action="favorite" data-id="' + escapeHtml(item.id) + '" aria-label="Sevimlilarga qo\'shish" title="Sevimlilar" ' +
+              'class="w-8 h-8 shrink-0 rounded-lg border flex items-center justify-center text-lg leading-none transition-all ' +
+              (isFav
+                ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                : 'bg-slate-950 border-slate-800 text-slate-500 hover:text-amber-300 hover:border-amber-500/40') + '">' +
+              (isFav ? '★' : '☆') +
+            '</button>' +
+          '</div>' +
+
+          '<div class="flex items-center gap-1 rounded-xl bg-slate-950 border border-slate-800 px-2.5 py-2">' +
+            '<div class="min-w-0">' +
+              '<p class="text-base font-extrabold text-white leading-none font-mono">' + escapeHtml(fromText) + '</p>' +
+              '<p class="text-xs font-bold text-emerald-300 tabular-nums font-mono mt-1">' + escapeHtml(depTimeText) + '</p>' +
+            '</div>' +
+            '<div class="flex-1 flex items-center gap-1 px-1 min-w-0">' +
+              '<span class="h-px flex-1 bg-gradient-to-r from-emerald-500/10 via-emerald-500/60 to-emerald-500/10"></span>' +
+              '<span class="text-emerald-400 text-[10px]">✈</span>' +
+              '<span class="h-px flex-1 bg-gradient-to-r from-emerald-500/10 via-emerald-500/60 to-emerald-500/10"></span>' +
+            '</div>' +
+            '<div class="min-w-0 text-right">' +
+              '<p class="text-base font-extrabold text-white leading-none font-mono">' + escapeHtml(toText) + '</p>' +
+              '<p class="text-xs font-bold text-slate-300 tabular-nums font-mono mt-1">' + escapeHtml(arrTimeText) + '</p>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="flex items-center gap-1.5 mt-auto pt-0.5">' +
+            '<div class="flex items-center bg-slate-950 border border-slate-800 rounded-xl overflow-hidden shrink-0">' +
+              '<button type="button" data-action="dec" data-id="' + escapeHtml(item.id) + '" aria-label="Kamaytirish" class="px-2 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-200 font-bold transition-colors">−</button>' +
+              '<span class="px-2 text-sm font-extrabold text-emerald-400 tabular-nums min-w-[2.4rem] text-center">' + item.quantity + '</span>' +
+              '<button type="button" data-action="inc" data-id="' + escapeHtml(item.id) + '" aria-label="Ko\'paytirish" class="px-2 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-200 font-bold transition-colors">+</button>' +
+            '</div>' +
+            '<button type="button" data-action="copy" data-id="' + escapeHtml(item.id) + '" title="Telegram matnini nusxalash" class="flex-1 min-w-0 px-2 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-bold transition-all truncate">' +
+              '📋 Matn' +
+            '</button>' +
+            '<button type="button" data-action="delete" data-id="' + escapeHtml(item.id) + '" aria-label="O\'chirish" title="O\'chirish" class="w-8 h-8 shrink-0 rounded-xl bg-slate-950 hover:bg-rose-900/60 border border-slate-800 hover:border-rose-500/40 text-slate-500 hover:text-rose-300 text-xs transition-all">✕</button>' +
+          '</div>' +
+        '</article>';
     }
 
     function itemCard(item) {
+      if (item.category === FLIGHT_CATEGORY) return flightCard(item);
+
       const isFav = item.favorite;
       const isInStock = item.inStock;
 
@@ -584,6 +938,7 @@
       const activeClass = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-emerald-600 border-emerald-500 text-white shadow-md shadow-emerald-950/40';
       const idleClass = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-slate-950 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700';
 
+      $('flights-filter').className = state.flightsOnly ? activeClass : idleClass;
       $('favorites-filter').className = state.favoritesOnly ? activeClass : idleClass;
       $('stock-filter').className = state.inStockOnly ? activeClass : idleClass;
     }
@@ -649,7 +1004,7 @@
       if (!items.length) return;
       openConfirm({
         title: 'Omborni tozalash?',
-        text: 'Barcha ' + items.length + ' ta tovar o\'chiriladi. Bu amalni qaytarib bo\'lmaydi.',
+        text: 'Barcha ' + items.length + ' ta yozuv (reyslar ham) o\'chiriladi. Bu amalni qaytarib bo\'lmaydi.',
         okLabel: 'Hammasini o\'chirish',
         onConfirm: function () {
           items = [];
@@ -714,9 +1069,129 @@
       toast('Tovar qo\'shildi ✔', 'success');
     }
 
+    // ==================== YOPISHTIRISH PANELI ====================
+    let pasteParsed = null;
+
+    function renderPastePreview() {
+      const wrap = $('paste-preview');
+      const text = $('paste-input').value;
+
+      if (!String(text || '').trim()) {
+        pasteParsed = null;
+        wrap.classList.add('hidden');
+        wrap.innerHTML = '';
+        return;
+      }
+
+      const parsed = parseKassaText(text);
+      pasteParsed = parsed;
+      const rows = parsed.rows;
+
+      if (!rows.length) {
+        wrap.classList.remove('hidden');
+        wrap.innerHTML =
+          '<div class="rounded-xl bg-amber-500/10 border border-amber-500/30 px-3 py-4 text-center">' +
+            '<p class="text-xs font-bold text-amber-200">Reys topilmadi</p>' +
+            '<p class="text-[11px] text-amber-200/70 mt-1">Sana va vaqt bir qatorda bo\'lishi kerak: <span class="font-mono">11.12.26 JED 21:45 FEG 05:40 7Q1710</span></p>' +
+          '</div>';
+        return;
+      }
+
+      let duplicates = 0;
+      const seen = {};
+      const rowsHtml = rows.map(function (row) {
+        const code = flightCode(row);
+        const dup = Boolean(seen[code]) || Boolean(findDuplicate(row));
+        seen[code] = true;
+        if (dup) duplicates += 1;
+
+        const fromText = row.from || '???';
+        const toText = row.to || '???';
+        const kassaText = row.kassa ? 'KASSA ' + row.kassa : 'KASSA ?';
+
+        return '' +
+          '<li class="flex items-start gap-2 px-2.5 py-2 rounded-lg bg-slate-950/60 border ' +
+            (dup ? 'border-amber-500/30' : 'border-slate-800') + '">' +
+            '<span class="mt-0.5 text-sm shrink-0">' + (dup ? '⚠️' : '✈️') + '</span>' +
+            '<div class="min-w-0 flex-1">' +
+              '<p class="text-[11px] font-bold text-white leading-snug">' +
+                '<span class="font-mono tabular-nums">' + escapeHtml(row.dateText) + '</span>' +
+                (row.time ? ' · <span class="font-mono tabular-nums">' + escapeHtml(row.time) + '</span>' : '') +
+                ' · <span class="font-mono">' + escapeHtml(fromText) + '→' + escapeHtml(toText) + '</span>' +
+                (row.flightNo ? ' · <span class="font-mono text-emerald-300">' + escapeHtml(row.flightNo) + '</span>' : '') +
+              '</p>' +
+              '<p class="text-[10px] ' + (dup ? 'text-amber-300' : 'text-slate-500') + ' mt-0.5">' +
+                escapeHtml(kassaText) +
+                (dup ? ' · bazada bor (qo\'shilmaydi)' : '') +
+              '</p>' +
+            '</div>' +
+          '</li>';
+      }).join('');
+
+      const fresh = rows.length - duplicates;
+
+      wrap.classList.remove('hidden');
+      wrap.innerHTML =
+        '<div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3 space-y-2">' +
+          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+            '<p class="text-xs font-extrabold text-emerald-200">' + rows.length + ' ta reys topildi</p>' +
+            '<p class="text-[10px] font-bold text-slate-400">' +
+              '<span class="text-emerald-300">' + fresh + ' yangi</span>' +
+              (duplicates ? ' · <span class="text-amber-300">' + duplicates + ' dublikat</span>' : '') +
+            '</p>' +
+          '</div>' +
+          '<ul class="space-y-1 max-h-52 overflow-y-auto pr-1">' + rowsHtml + '</ul>' +
+          (parsed.skipped.length
+            ? '<p class="text-[10px] text-slate-500">E\'tiborsiz qoldirildi: ' + parsed.skipped.length + ' qator (sarlavha/emoji qatorlari).</p>'
+            : '') +
+          (parsed.missingKassa ? '<p class="text-[10px] text-amber-300">Diqqat: ' + parsed.missingKassa + ' reysda KASSA raqami topilmadi — miqdori 0 bo\'ladi.</p>' : '') +
+          '<div class="flex items-center gap-2 pt-1">' +
+            '<button type="button" data-paste-action="add" ' + (fresh ? '' : 'disabled ') + 'class="flex-1 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs shadow-lg shadow-emerald-950/50 transition-all disabled:opacity-40 disabled:pointer-events-none">' +
+              '➕ ' + (fresh ? fresh + ' tasini qo\'shish' : 'Yangi reys yo\'q') +
+            '</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    function addParsedFlights() {
+      if (!pasteParsed || !pasteParsed.rows.length) return;
+
+      const seen = {};
+      const fresh = pasteParsed.rows.filter(function (row) {
+        const code = flightCode(row);
+        if (seen[code] || findDuplicate(row)) return false;
+        seen[code] = true;
+        return true;
+      });
+      if (!fresh.length) {
+        toast('Barcha reyslar bazada allaqachon bor', 'warn');
+        return;
+      }
+
+      const now = Date.now();
+      fresh.forEach(function (row, index) {
+        items.push({
+          id: uid(),
+          name: row.name,
+          category: FLIGHT_CATEGORY,
+          quantity: row.kassa ? Number(row.kassa) : 0,
+          price: 0,
+          favorite: false,
+          inStock: true,
+          createdAt: new Date(now + index).toISOString()
+        });
+      });
+
+      persistAndRender();
+      $('paste-input').value = '';
+      renderPastePreview();
+      toast(fresh.length + ' ta aktual reys qo\'shildi ✔', 'success');
+    }
+
     function resetFilters() {
       state.search = '';
       state.category = 'all';
+      state.flightsOnly = false;
       state.favoritesOnly = false;
       state.inStockOnly = false;
       state.sortBy = 'newest';
@@ -730,8 +1205,45 @@
     }
 
     // ==================== EVENT BINDING ====================
+    function copyFlightText(item) {
+      const parsed = parseFlightName(item.name);
+      let text;
+      if (parsed) {
+        text = 'KASSA ' + item.quantity + '\n\n' +
+          parsed.dateText + ' ' + (parsed.from || '???') + ' ' + parsed.time + ' ' +
+          (parsed.to || '???') + (parsed.flightNo ? ' ' + parsed.flightNo : '');
+      } else {
+        text = item.name;
+      }
+
+      const done = function () { toast('Matn nusxalandi ✔', 'success'); };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () { toast(text, 'info'); });
+      } else {
+        toast(text, 'info');
+      }
+    }
+
     function bindEvents() {
       $('item-form').addEventListener('submit', handleAddItem);
+
+      $('paste-input').addEventListener('input', renderPastePreview);
+      $('paste-parse-btn').addEventListener('click', function () {
+        renderPastePreview();
+        if (pasteParsed && pasteParsed.rows.length) {
+          toast(pasteParsed.rows.length + ' ta reys o\'qildi', 'info');
+        }
+      });
+      $('paste-clear-btn').addEventListener('click', function () {
+        $('paste-input').value = '';
+        renderPastePreview();
+        $('paste-input').focus();
+      });
+      $('paste-preview').addEventListener('click', function (event) {
+        const button = event.target.closest('[data-paste-action="add"]');
+        if (button) addParsedFlights();
+      });
 
       const errorFieldMap = { 'item-name': 'name-error', 'item-qty': 'qty-error', 'item-price': 'price-error' };
       Object.keys(errorFieldMap).forEach((inputId) => {
@@ -752,6 +1264,11 @@
 
       $('sort-by').addEventListener('change', function (event) {
         state.sortBy = event.target.value;
+        render();
+      });
+
+      $('flights-filter').addEventListener('click', function () {
+        state.flightsOnly = !state.flightsOnly;
         render();
       });
 
@@ -791,6 +1308,8 @@
         } else if (action === 'stock') {
           item.inStock = !item.inStock;
           persistAndRender();
+        } else if (action === 'copy') {
+          copyFlightText(item);
         } else if (action === 'delete') {
           askDeleteItem(item);
         }
