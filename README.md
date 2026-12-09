@@ -34,12 +34,28 @@ Asosiy ish oqimi: Telegramdagi kassa e'lonini **butunlay nusxalab**, sahifadagi 
 
 ## Interfeys
 
-Dizayn operator terminali palitrasi bilan bir xil:
+Dizayn **"Arzon Ticket"** logotipi palitrasi asosida qurilgan — chuqur navy fon, cyan neon aksent va minimalistik komponentlar:
 
 - Interfeys tili: **o'zbekcha**
-- Ranglar: `slate-950` fon, `emerald` brend aksenti
+- Ranglar:
+  - Fon: `slate-950` → `#070c18` (chuqur navy, "osmon g'arbi")
+  - Panel/karta: `slate-900` → `#101c2e`, gradient bilan yuzasi yumshoq
+  - Brend aksenti: `emerald` shkalasi **cyan** ga qayta belgilangan (`#22d3ee`, `#06b6d4`)
+  - Matn: `slate-100` → `#e6eef7` (kumush-oq)
 - Shriftlar: **Inter** va **JetBrains Mono** (raqamlar uchun)
 - Tailwind CSS (CDN orqali) va SVG ikonkalar
+
+### Bosilish (press) effektlari
+
+Har bir tugma bosinganda aniq "bosilgan" holatni ko'rsatadi:
+
+- **Pastga surilish** — `translateY(1px) scale(0.985)` (110ms)
+- **Ichki soya** — `inset` soya element "bosilgan" taassurotini beradi
+- **Ripple (to'lqin)** — bosingan nuqtadan tarqaladigan yumshoq cyan doira
+- **Neon halos** — asosiy tugmalar (`Qo'shish`) bosilganda cyan nur kuchayadi
+- **Mikro-animatsiya** — `+` / `−` tugmalari bosinganda "ping" effekti beradi
+
+Barcha effektlar `prefers-reduced-motion: reduce` da avtomatik o'chadi.
 
 ## Ishlatilgan texnologiyalar
 
